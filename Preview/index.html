@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevWatch JSON — prévia</title>
+  <style>
+    :root {
+      --editor: #1b1e24;
+      --header: #23262e;
+      --header-text: #d4d4d4;
+      --border: #3c3c3c;
+      --accent: #3c9ae8;
+      --punct: #e8e8e8;
+      --ln: #6e7681;
+      --guide: #4a5160;
+      --key: #4fd0e8;
+      --string: #e8c547;
+      --time-color: #b5f04a;
+      --number: #c678dd;
+      --keyword: #7aa2f7;
+    }
+
+    .screen.light {
+      --editor: #f6f3ec;
+      --header: #ebe6dc;
+      --header-text: #2a2e35;
+      --border: #d2cbbf;
+      --accent: #1c6aad;
+      --punct: #2a2e35;
+      --ln: #7c776e;
+      --guide: #c8c1b4;
+      --key: #0c7490;
+      --string: #8a6410;
+      --time-color: #2e7a14;
+      --number: #8530a0;
+      --keyword: #3558b0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #121212;
+      color: #d4d4d4;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: auto minmax(280px, 420px);
+      gap: 36px;
+      align-items: start;
+      width: min(980px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 36px 0 48px;
+    }
+
+    .slot {
+      position: relative;
+    }
+
+    .device {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      transform: scale(2);
+    }
+
+    .case {
+      position: relative;
+      padding: 12px;
+      border-radius: 46px;
+      background: linear-gradient(160deg, #3a3a3c, #1c1c1e 42%, #0c0c0d);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .crown,
+    .button {
+      position: absolute;
+      right: -4px;
+      width: 4px;
+      border-radius: 2px;
+      background: #8e8e93;
+    }
+
+    .crown { top: 38px; height: 28px; }
+    .button { top: 78px; height: 16px; }
+
+    .screen {
+      --code: 11px;
+      --time: 13px;
+      --ln-size: 9px;
+      --gutter: 12px;
+      --gap: 7px;
+      width: 162px;
+      height: 197px;
+      overflow: hidden;
+      border-radius: 32px;
+      background: var(--editor);
+      color: var(--punct);
+      font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+      font-variant-ligatures: none;
+    }
+
+    .screen.overflow {
+      outline: 2px solid #f14c4c;
+      outline-offset: -2px;
+    }
+
+    .safe {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 4px 8px;
+    }
+
+    .tabbar { background: var(--header); }
+
+    .tab-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px 1px;
+    }
+
+    .logo {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tab {
+      margin: 0;
+      color: var(--header-text);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .flex { flex: 1; }
+
+    .dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--ln);
+    }
+
+    .more {
+      color: var(--ln);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .tab-accent {
+      width: 74px;
+      height: 2px;
+      margin-left: 2px;
+      background: var(--accent);
+    }
+
+    .code {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sheet {
+      position: relative;
+      width: max-content;
+    }
+
+    .sheet::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      left: calc(var(--gutter) + (var(--gap) - 1px) / 2);
+      width: 1px;
+      background: var(--ln);
+      opacity: 0.85;
+    }
+
+    .row {
+      display: flex;
+      align-items: baseline;
+      width: max-content;
+      white-space: pre;
+      font-size: var(--code);
+      line-height: 1.5;
+    }
+
+    .ln {
+      flex: none;
+      width: var(--gutter);
+      margin-right: var(--gap);
+      text-align: right;
+      color: var(--ln);
+      font-size: var(--ln-size);
+    }
+
+    .indent {
+      flex: none;
+      width: 1.15em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fold {
+      width: 0.42em;
+      height: 0.26em;
+      border-right: 1px solid var(--ln);
+      border-bottom: 1px solid var(--ln);
+      transform: rotate(45deg) translateY(-0.12em);
+    }
+
+    .guide {
+      box-shadow: inset 1px 0 0 var(--guide);
+    }
+
+    .key { color: var(--key); }
+    .str { color: var(--string); }
+    .num { color: var(--number); }
+    .punct { color: var(--punct); }
+    .kw { color: var(--keyword); }
+
+    .time-value {
+      color: var(--time-color);
+      font-size: var(--time);
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .panel p {
+      margin: 0 0 14px;
+      line-height: 1.45;
+      color: #bbbbbb;
+    }
+
+    .controls, .sizes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 1px solid #3c3c3c;
+      background: #252526;
+      color: #d4d4d4;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+      border-color: #007acc;
+      color: #ffffff;
+    }
+
+    #report {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        width: min(100% - 32px, 640px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="slot" id="slot">
+      <div class="device">
+        <div class="case">
+          <span class="crown"></span>
+          <span class="button"></span>
+          <div class="screen" id="screen">
+            <div class="safe">
+              <div class="tabbar">
+                <div class="tab-row">
+                  <span class="logo">&lt;&gt;</span>
+                  <span class="tab">status.json</span>
+                  <span class="flex"></span>
+                  <span class="dot"></span>
+                  <span class="more">···</span>
+                </div>
+                <div class="tab-accent"></div>
+              </div>
+              <div class="code" id="code"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h1>DevWatch JSON</h1>
+      <p>
+        Prévia local do visual. O aplicativo do relógio é SwiftUI.
+        Data e hora são as do Windows. Passos, clima e bateria desta página são simulados.
+      </p>
+      <div class="sizes">
+        <button type="button" data-size="40" aria-pressed="true">40 mm</button>
+        <button type="button" data-size="44" aria-pressed="false">44 mm</button>
+      </div>
+      <div class="sizes">
+        <button type="button" data-theme="dark" aria-pressed="true">Escuro</button>
+        <button type="button" data-theme="light" aria-pressed="false">Claro</button>
+      </div>
+      <div class="controls">
+        <button type="button" data-scenario="sample" aria-pressed="true">Amostra</button>
+        <button type="button" data-scenario="denied" aria-pressed="false">Sem permissão</button>
+        <button type="button" data-scenario="zero" aria-pressed="false">Zero passos</button>
+        <button type="button" data-scenario="offline" aria-pressed="false">Sem rede</button>
+        <button type="button" data-scenario="battery" aria-pressed="false">Bateria desconhecida</button>
+        <button type="button" data-scenario="long" aria-pressed="false">Muitos passos</button>
+      </div>
+      <pre id="report"></pre>
+    </section>
+  </main>
+  <script>
+    const sizes = {
+      40: { width: 162, height: 197, radius: 32, label: "40 mm · 162×197 pt · 324×394 px" },
+      44: { width: 184, height: 224, radius: 36, label: "44 mm · 184×224 pt · 368×448 px" }
+    };
+
+    const scales = [
+      { name: "large", code: 11, time: 13, line: 9, gutter: 10, gap: 6 },
+      { name: "medium", code: 10, time: 12, line: 8, gutter: 9, gap: 5 },
+      { name: "compact", code: 9, time: 11, line: 8, gutter: 9, gap: 4 }
+    ];
+
+    const scenarios = {
+      sample: {
+        steps: { type: "number", value: "8241" },
+        weather: { type: "string", value: "23°C" },
+        battery: { type: "string", value: "78%" }
+      },
+      denied: {
+        steps: { type: "null" },
+        weather: { type: "string", value: "23°C" },
+        battery: { type: "string", value: "78%" }
+      },
+      zero: {
+        steps: { type: "number", value: "0" },
+        weather: { type: "string", value: "23°C" },
+        battery: { type: "string", value: "78%" }
+      },
+      offline: {
+        steps: { type: "number", value: "8241" },
+        weather: { type: "string", value: "--" },
+        battery: { type: "string", value: "78%" }
+      },
+      battery: {
+        steps: { type: "number", value: "8241" },
+        weather: { type: "string", value: "23°C" },
+        battery: { type: "null" }
+      },
+      long: {
+        steps: { type: "number", value: "128450" },
+        weather: { type: "string", value: "23°C" },
+        battery: { type: "string", value: "100%" }
+      }
+    };
+
+    const screen = document.getElementById("screen");
+    const code = document.getElementById("code");
+    const slot = document.getElementById("slot");
+    const report = document.getElementById("report");
+    let sizeName = "40";
+    let scenarioName = "sample";
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function formatDate(date) {
+      const weekdays = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+      const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+      return weekdays[date.getDay()] + ", " + date.getDate() + " " + months[date.getMonth()];
+    }
+
+    function formatTime(date) {
+      return pad(date.getHours()) + ":" + pad(date.getMinutes());
+    }
+
+    function escapeHTML(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function valueHTML(token, emphasize) {
+      if (token.type === "string") {
+        const quoteClass = emphasize ? "time-value" : "str";
+        const content = emphasize
+          ? '<span class="time-value">' + escapeHTML(token.value) + "</span>"
+          : '<span class="str">' + escapeHTML(token.value) + "</span>";
+        return '<span class="' + quoteClass + '">"</span>' + content + '<span class="' + quoteClass + '">"</span>';
+      }
+      if (token.type === "number") {
+        return '<span class="num">' + escapeHTML(token.value) + "</span>";
+      }
+      return '<span class="kw">null</span>';
+    }
+
+    function row(line, inner, className) {
+      return '<div class="row ' + className + '"><span class="ln">' + line + "</span>" + inner + "</div>";
+    }
+
+    function indentMark(kind) {
+      if (kind === "fold") return '<span class="indent"><span class="fold"></span></span>';
+      if (kind === "guide") return '<span class="indent guide"></span><span class="indent"></span>';
+      return '<span class="indent"></span>';
+    }
+
+    function render() {
+      const now = new Date();
+      const data = scenarios[scenarioName];
+      const lines = [
+        row(1, '<span class="punct">{</span>', ""),
+        row(2, indentMark() + '<span class="key">"date"</span><span class="punct">: </span><span class="str">"' + formatDate(now) + '"</span><span class="punct">,</span>', ""),
+        row(3, indentMark() + '<span class="key">"time"</span><span class="punct">: </span>' + valueHTML({ type: "string", value: formatTime(now) }, true) + '<span class="punct">,</span>', ""),
+        row(4, indentMark() + '<span class="key">"steps"</span><span class="punct">: </span>' + valueHTML(data.steps, false) + '<span class="punct">,</span>', ""),
+        row(5, indentMark("fold") + '<span class="key">"weather"</span><span class="punct">: {</span>', ""),
+        row(6, indentMark("guide") + '<span class="key">"temp"</span><span class="punct">: </span>' + valueHTML(data.weather, false), ""),
+        row(7, indentMark() + '<span class="punct">},</span>', ""),
+        row(8, indentMark() + '<span class="key">"battery"</span><span class="punct">: </span>' + valueHTML(data.battery, false), ""),
+        row(9, '<span class="punct">}</span>', "")
+      ];
+      code.innerHTML = '<div class="sheet">' + lines.join("") + "</div>";
+      fit();
+    }
+
+    function applyScale(scale) {
+      screen.style.setProperty("--code", scale.code + "px");
+      screen.style.setProperty("--time", scale.time + "px");
+      screen.style.setProperty("--ln-size", scale.line + "px");
+      screen.style.setProperty("--gutter", scale.gutter + "px");
+      screen.style.setProperty("--gap", scale.gap + "px");
+    }
+
+    function measure() {
+      const limit = code.clientWidth;
+      const rows = [...code.querySelectorAll(".row")];
+      const widest = rows.reduce((max, item) => Math.max(max, item.scrollWidth), 0);
+      return {
+        widest,
+        limit,
+        tooWide: widest > limit + 1,
+        tooTall: code.scrollHeight > code.clientHeight + 1
+      };
+    }
+
+    function fit() {
+      let chosen = scales[scales.length - 1];
+      let measurement = null;
+      for (const scale of scales) {
+        applyScale(scale);
+        measurement = measure();
+        chosen = scale;
+        if (!measurement.tooWide && !measurement.tooTall) {
+          break;
+        }
+      }
+      const overflow = measurement.tooWide || measurement.tooTall;
+      screen.classList.toggle("overflow", overflow);
+      const font = getComputedStyle(code).fontFamily;
+      const size = sizes[sizeName];
+      report.textContent = [
+        size.label,
+        "escala: " + chosen.name + " · texto " + chosen.code + " pt · hora " + chosen.time + " pt",
+        "largura útil " + measurement.limit + " px · linha " + measurement.widest + " px",
+        overflow ? "não cabe nesta estimativa de área útil" : "cabe sem rolagem",
+        "fonte da prévia: " + font
+      ].join("\n");
+    }
+
+    function applySize(name) {
+      sizeName = name;
+      const size = sizes[name];
+      screen.style.width = size.width + "px";
+      screen.style.height = size.height + "px";
+      screen.style.borderRadius = size.radius + "px";
+      const caseWidth = size.width + 24;
+      const caseHeight = size.height + 24;
+      slot.style.width = caseWidth * 2 + "px";
+      slot.style.height = caseHeight * 2 + "px";
+      document.querySelectorAll("[data-size]").forEach((button) => {
+        button.setAttribute("aria-pressed", button.dataset.size === name ? "true" : "false");
+      });
+      render();
+    }
+
+    document.querySelectorAll("[data-size]").forEach((button) => {
+      button.addEventListener("click", () => applySize(button.dataset.size));
+    });
+
+    document.querySelectorAll("[data-theme]").forEach((button) => {
+      button.addEventListener("click", () => {
+        screen.classList.toggle("light", button.dataset.theme === "light");
+        document.querySelectorAll("[data-theme]").forEach((item) => {
+          item.setAttribute("aria-pressed", item === button ? "true" : "false");
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-scenario]").forEach((button) => {
+      button.addEventListener("click", () => {
+        scenarioName = button.dataset.scenario;
+        document.querySelectorAll("[data-scenario]").forEach((item) => {
+          item.setAttribute("aria-pressed", item === button ? "true" : "false");
+        });
+        render();
+      });
+    });
+
+    applySize("40");
+    const delay = 60000 - (Date.now() % 60000) + 30;
+    setTimeout(() => {
+      render();
+      setInterval(render, 60000);
+    }, delay);
+  </script>
+</body>
+</html>
