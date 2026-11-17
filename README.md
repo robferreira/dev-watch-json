@@ -24,11 +24,13 @@ Origem de cada campo:
 
 | Campo | Tipo na tela | Origem |
 | --- | --- | --- |
-| `date` | string `seg, 16 nov` | calendário e fuso do relógio |
+| `date` | string curta no idioma do relógio, como `seg, 16 nov` | calendário, fuso e idioma do sistema |
 | `time` | string `HH:mm`, em verde | relógio, atualizado a cada minuto |
 | `steps` | número inteiro | HealthKit, passos de hoje |
 | `weather.temp` | string com `°C` | WeatherKit, quando a conta permitir |
 | `battery` | string com `%` | `WKInterfaceDevice` |
+
+Com o relógio em inglês, a mesma data aparece como `mon, 16 nov`. A ordem continua dia da semana, número e mês, para a linha caber igual.
 
 Sem dado, `steps` e `battery` aparecem como `null`. `weather` aparece como `"--"`. Um valor já mostrado não é apagado se a consulta seguinte falhar.
 
@@ -253,7 +255,7 @@ Só depois desse teste dá para marcar os dois últimos critérios do MVP.
 - `onChange` antigo, usado para o watchOS 9, pode gerar aviso se o deployment target for maior. O helper está em `View+OnValueChange.swift`.
 - O delegate de `CLLocationManager` pode exigir outro isolamento no Swift 6 do seu Xcode. O proxy está em `WeatherKitService.swift`.
 - Os casos de `HKError` usados são os estáveis e antigos: autorização negada, restrita, indeterminada e Health indisponível. Se um caso não existir, o compilador aponta a linha.
-- `WKInterfaceDevice.BatteryState` e o significado de `batteryLevel == -1` precisam ser confirmados no SDK. A documentação descreve 0...1 com monitoramento ligado e valor desconhecido quando o monitoramento está desligado.
+- O estado da bateria é `WKInterfaceDeviceBatteryState`, sem ponto no nome. `batteryLevel` fica entre 0 e 1 com o monitoramento ligado, e `-1` quando o valor é desconhecido.
 - O ícone do app não foi produzido.
 - A prévia web mede uma área útil estimada, com Cascadia Mono ou Consolas, não com a fonte do relógio.
 - Os testes não rodaram neste Windows.

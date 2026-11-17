@@ -1,20 +1,18 @@
 import Foundation
 
 enum StatusFormatting {
-    /// Data curta da tela, como `seg, 16 nov`.
-    /// Dia e mês saem em português, minúsculos, para caber na linha.
+    /// Data curta da tela, como `seg, 16 nov` ou `mon, 16 nov`.
+    /// Dia e mês seguem o idioma do calendário. Sem idioma definido, usam o do sistema.
     static func dateString(from date: Date, calendar: Calendar) -> String {
-        let weekdays = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
-        let months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-        let parts = calendar.dateComponents([.weekday, .day, .month], from: date)
-        guard
-            let weekday = parts.weekday, (1...7).contains(weekday),
-            let month = parts.month, (1...12).contains(month),
-            let day = parts.day
-        else {
-            return ""
+        var calendar = calendar
+        if calendar.locale == nil {
+            calendar.locale = .autoupdatingCurrent
         }
-        return "\(weekdays[weekday - 1]), \(day) \(months[month - 1])"
+        let locale = calendar.locale ?? .autoupdatingCurrent
+        let weekday = shortName(formatted(date, calendar: calendar, pattern: "EEE", locale: locale), locale: locale)
+        let day = formatted(date, calendar: calendar, pattern: "d", locale: locale)
+        let month = shortName(formatted(date, calendar: calendar, pattern: "LLL", locale: locale), locale: locale)
+        return "\(weekday), \(day) \(month)"
     }
 
     /// `HH:mm` em 24 horas, sem segundos.
@@ -41,9 +39,22 @@ enum StatusFormatting {
         return "\(rounded)°C"
     }
 
-    private static func formatted(_ date: Date, calendar: Calendar, pattern: String) -> String {
+    private static func shortName(_ symbol: String, locale: Locale) -> String {
+        var text = symbol.trimmingCharacters(in: .whitespacesAndNewlines)
+        while text.last == "." {
+            text.removeLast()
+        }
+        return text.lowercased(with: locale)
+    }
+
+    private static func formatted(
+        _ date: Date,
+        calendar: Calendar,
+        pattern: String,
+        locale: Locale = Locale(identifier: "en_US_POSIX")
+    ) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.locale = locale
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = pattern

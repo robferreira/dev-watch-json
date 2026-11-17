@@ -401,9 +401,10 @@
     }
 
     function formatDate(date) {
-      const weekdays = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-      const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-      return weekdays[date.getDay()] + ", " + date.getDate() + " " + months[date.getMonth()];
+      const clean = (value) => value.replace(/\./g, "").toLocaleLowerCase();
+      const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+      const month = new Intl.DateTimeFormat(undefined, { month: "short" }).format(date);
+      return clean(weekday) + ", " + date.getDate() + " " + clean(month);
     }
 
     function formatTime(date) {

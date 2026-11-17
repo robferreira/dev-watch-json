@@ -30,8 +30,11 @@ final class WeatherKitService: WeatherServiceProtocol {
     private var requestID = 0
     private var lastAttribution: String?
 
-    init(cache: WeatherCache = WeatherCache(), manager: CLLocationManager = CLLocationManager()) {
-        self.cache = cache
+    /// Argumento padrão é contexto síncrono não isolado. O `init` de `WeatherCache`
+    /// é do ator principal, então o cache é criado aqui dentro.
+    init(cache: WeatherCache? = nil, manager: CLLocationManager? = nil) {
+        let manager = manager ?? CLLocationManager()
+        self.cache = cache ?? WeatherCache()
         self.manager = manager
         manager.delegate = proxy
         manager.desiredAccuracy = kCLLocationAccuracyKilometer

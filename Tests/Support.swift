@@ -1,9 +1,10 @@
 import Foundation
 @testable import DevWatchCore
 
-func gregorian(secondsFromGMT: Int) -> Calendar {
+func gregorian(secondsFromGMT: Int, locale: String = "pt_BR") -> Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(secondsFromGMT: secondsFromGMT)!
+    calendar.locale = Locale(identifier: locale)
     return calendar
 }
 

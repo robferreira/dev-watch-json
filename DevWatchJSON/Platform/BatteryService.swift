@@ -32,7 +32,7 @@ final class BatteryService: BatteryServiceProtocol {
 }
 
 extension BatteryPowerState {
-    init(deviceState: WKInterfaceDevice.BatteryState) {
+    init(deviceState: WKInterfaceDeviceBatteryState) {
         switch deviceState {
         case .unknown:
             self = .unknown
