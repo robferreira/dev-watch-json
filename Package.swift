@@ -7,6 +7,10 @@ import PackageDescription
 // eles só compilam no Xcode, no Mac.
 let package = Package(
     name: "DevWatchCore",
+    platforms: [
+        .macOS(.v13),
+        .watchOS(.v10)
+    ],
     targets: [
         .target(
             name: "DevWatchCore",
