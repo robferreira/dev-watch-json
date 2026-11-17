@@ -232,9 +232,11 @@ final class WatchStatusViewModel: ObservableObject {
     }
 
     /// Falha posterior não apaga um valor que já estava na tela.
+    /// `WatchStatus` é struct, então o caminho é `WritableKeyPath`.
+    /// `ReferenceWritableKeyPath` só vale para classe.
     private func assign<T>(
         _ availability: DataAvailability<T>,
-        to keyPath: ReferenceWritableKeyPath<WatchStatus, DataAvailability<T>>
+        to keyPath: WritableKeyPath<WatchStatus, DataAvailability<T>>
     ) {
         switch availability {
         case .available:
