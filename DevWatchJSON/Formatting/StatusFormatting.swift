@@ -1,16 +1,20 @@
 import Foundation
 
 enum StatusFormatting {
-    /// Data curta da tela, como `mon, 16 nov`.
-    /// O nome vem do inglês e fica em minúsculas para caber na linha.
-    /// O calendário é aplicado depois do locale.
+    /// Data curta da tela, como `seg, 16 nov`.
+    /// Dia e mês saem em português, minúsculos, para caber na linha.
     static func dateString(from date: Date, calendar: Calendar) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "EEE, d MMM"
-        return formatter.string(from: date).lowercased()
+        let weekdays = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
+        let months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+        let parts = calendar.dateComponents([.weekday, .day, .month], from: date)
+        guard
+            let weekday = parts.weekday, (1...7).contains(weekday),
+            let month = parts.month, (1...12).contains(month),
+            let day = parts.day
+        else {
+            return ""
+        }
+        return "\(weekdays[weekday - 1]), \(day) \(months[month - 1])"
     }
 
     /// `HH:mm` em 24 horas, sem segundos.

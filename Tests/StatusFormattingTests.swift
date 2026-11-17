@@ -7,9 +7,9 @@ final class StatusFormattingTests: XCTestCase {
         let brazil = gregorian(secondsFromGMT: -3 * 60 * 60)
         let date = makeDate(utc, 2026, 11, 16, 2, 30, 45)
 
-        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: utc), "mon, 16 nov")
+        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: utc), "seg, 16 nov")
         XCTAssertEqual(StatusFormatting.timeString(from: date, calendar: utc), "02:30")
-        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: brazil), "sun, 15 nov")
+        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: brazil), "dom, 15 nov")
         XCTAssertEqual(StatusFormatting.timeString(from: date, calendar: brazil), "23:30")
     }
 

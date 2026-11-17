@@ -10,7 +10,7 @@ O relógio exibe um arquivo JSON, não um painel de fitness. O horário é a lin
 
 ```json
 {
-  "date": "mon, 16 nov",
+  "date": "seg, 16 nov",
   "time": "14:01",
   "steps": 8241,
   "weather": {
@@ -24,7 +24,7 @@ Origem de cada campo:
 
 | Campo | Tipo na tela | Origem |
 | --- | --- | --- |
-| `date` | string `mon, 16 nov` | calendário e fuso do relógio |
+| `date` | string `seg, 16 nov` | calendário e fuso do relógio |
 | `time` | string `HH:mm`, em verde | relógio, atualizado a cada minuto |
 | `steps` | número inteiro | HealthKit, passos de hoje |
 | `weather.temp` | string com `°C` | WeatherKit, quando a conta permitir |
