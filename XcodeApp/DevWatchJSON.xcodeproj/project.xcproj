@@ -36,6 +36,20 @@
     },
     { "kind": "folder", "path": "DevWatchJSON Watch AppTests", "target-membership": [ "DevWatchJSON Watch AppTests" ] },
     { "kind": "folder", "path": "DevWatchJSON Watch AppUITests", "target-membership": [ "DevWatchJSON Watch AppUITests" ] },
+    {
+      "kind": "folder",
+      "path": "DevWatchJSON Complication",
+      "target-membership": [ "DevWatchJSON Complication" ],
+      "membership-exceptions": [
+        {
+          "target": "DevWatchJSON Complication",
+          "exclusions": [
+            "Info.plist",
+            "DevWatchJSONComplication.entitlements",
+          ],
+        },
+      ],
+    },
     { "kind": "group", "name": "Frameworks" },
     {
       "kind": "group",
@@ -43,6 +57,7 @@
       "children": [
         { "path": "<PRODUCTS>/DevWatchJSON.app", "id": "094CC47E30ABF0540095C033", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/DevWatchJSON Watch App.app", "id": "094CC48430ABF0540095C033", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "DevWatchJSON/copy/Embed Watch Content", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/DevWatchJSON Complication.appex", "id": "094CC4C230ABF0600095C033", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "DevWatchJSON Watch App/copy/Embed Foundation Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/DevWatchJSON Watch AppTests.xctest", "id": "094CC49330ABF0570095C033", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/DevWatchJSON Watch AppUITests.xctest", "id": "094CC49D30ABF0570095C033", "type": "wrapper.cfbundle", "index": false },
       ],
@@ -86,10 +101,18 @@
       "id": "094CC48330ABF0540095C033",
       "product": "Products/DevWatchJSON Watch App.app",
       "product-type": "application",
+      "dependencies": [
+        "DevWatchJSON Complication",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
@@ -129,6 +152,48 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "4",
         "VALIDATE_PRODUCT[config=Release]": "YES",
+        "WATCHOS_DEPLOYMENT_TARGET": "27.2",
+      },
+    }, {
+      "name": "DevWatchJSON Complication",
+      "id": "094CC4C130ABF0600095C033",
+      "product": "Products/DevWatchJSON Complication.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "dev-watch-json",
+          "product-name": "DevWatchCore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "APPLICATION_EXTENSION_API_ONLY": "YES",
+        "CODE_SIGN_ENTITLEMENTS": "DevWatchJSON Complication/DevWatchJSONComplication.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "S7N554G5DM",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "DevWatchJSON Complication/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "DevWatchJSON",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "br.com.robinsonferreira.DevWatchJSON.watchkitapp.complication",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "watchos",
+        "SKIP_INSTALL": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "4",
         "WATCHOS_DEPLOYMENT_TARGET": "27.2",
       },
     }, {

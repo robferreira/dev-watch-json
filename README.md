@@ -252,7 +252,7 @@ Só depois desse teste dá para marcar os dois últimos critérios do MVP.
 
 ## 14. Problemas conhecidos
 
-- Não há projeto Xcode ainda. O primeiro build no Mac pode pedir ajuste de plist, ícone ou avisos de concorrência.
+- O projeto Xcode fica em `XcodeApp/DevWatchJSON.xcodeproj`. O primeiro build no Mac ainda pode pedir ajuste de assinatura, ícone ou avisos de concorrência.
 - `onChange` antigo, usado para o watchOS 9, pode gerar aviso se o deployment target for maior. O helper está em `View+OnValueChange.swift`.
 - O delegate de `CLLocationManager` pode exigir outro isolamento no Swift 6 do seu Xcode. O proxy está em `WeatherKitService.swift`.
 - Os casos de `HKError` usados são os estáveis e antigos: autorização negada, restrita, indeterminada e Health indisponível. Se um caso não existir, o compilador aponta a linha.
@@ -261,9 +261,21 @@ Só depois desse teste dá para marcar os dois últimos critérios do MVP.
 - A prévia web mede uma área útil estimada, com Cascadia Mono ou Consolas, não com a fonte do relógio.
 - Os testes não rodaram neste Windows.
 
+## 17. Complicação no mostrador
+
+A extensão `DevWatchJSON Complication` desenha `steps`, `weather` e `battery` no slot retangular do mostrador. A hora não entra nela.
+
+O app grava um snapshot no App Group `group.br.com.robinsonferreira.DevWatchJSON` e pede recarga com `WidgetCenter`. A extensão não lê HealthKit, localização nem bateria por conta própria.
+
+No primeiro build, o Xcode pode pedir para registrar o App Group nos dois targets: `DevWatchJSON Watch App` e `DevWatchJSON Complication`. Aceite o ajuste de assinatura. O identificador do grupo é o mesmo nos dois.
+
+Para ver no simulador: abra o app uma vez, depois toque e segure o mostrador, escolha um mostrador Modular ou Infograph Modular, e adicione a complicação `status.json` no slot retangular.
+
+O WidgetKit não atualiza a cada segundo. A complicação muda quando o app grava um valor novo, e também pede outra leitura em cerca de 30 minutos. Com o app fechado, os números podem ficar defasados. Isso é o comportamento público da API.
+
 ## 15. Limitações do watchOS
 
-- Um app de terceiro não substitui o mostrador. Este app não tenta fazer isso.
+- Um app de terceiro não substitui o mostrador. A complicação retangular entra no slot oficial do watchOS. A hora e a data continuam sendo as do sistema.
 - A tela bloqueia quando o sistema decide. Não há sessão estendida para ficar acordado, nem relógio sempre ativo fingido.
 - Não existe notificação pública de mudança da bateria no watchOS. O nível é lido quando o app fica ativo e a cada minuto em que a interface está visível.
 - HealthKit não revela a permissão de leitura.
@@ -278,7 +290,7 @@ Só depois desse teste dá para marcar os dois últimos critérios do MVP.
 - Ícone do app.
 - Ajuste fino da tipografia depois de ver o SE 3.
 - Target de teste dentro do Xcode, se `swift test` não for o fluxo preferido.
-- Complicação ou mostrador continuam fora do escopo. O sistema não permite substituir o mostrador com este app.
+- A complicação retangular está no target `DevWatchJSON Complication`. Ela não substitui o mostrador.
 
 ## Critérios do MVP
 

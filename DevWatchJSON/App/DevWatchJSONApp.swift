@@ -8,6 +8,9 @@ struct DevWatchJSONApp: App {
     var body: some Scene {
         WindowGroup {
             StatusView(viewModel: viewModel)
+                .onValueChange(of: viewModel.status) { status in
+                    ComplicationReloader.publish(status)
+                }
         }
     }
 }
