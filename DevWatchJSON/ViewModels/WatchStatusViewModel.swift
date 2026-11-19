@@ -2,8 +2,8 @@ import Combine
 import Foundation
 
 @MainActor
-final class WatchStatusViewModel: ObservableObject {
-    @Published private(set) var status: WatchStatus
+public final class WatchStatusViewModel: ObservableObject {
+    @Published public private(set) var status: WatchStatus
 
     private let dateTime: any DateTimeProviding
     private let health: any HealthServiceProtocol
@@ -18,7 +18,7 @@ final class WatchStatusViewModel: ObservableObject {
     private var sceneRefreshTask: Task<Void, Never>?
     private var notificationTokens: [NSObjectProtocol] = []
 
-    init(
+    public init(
         dateTime: any DateTimeProviding,
         health: any HealthServiceProtocol,
         weather: any WeatherServiceProtocol,
@@ -37,7 +37,7 @@ final class WatchStatusViewModel: ObservableObject {
         )
     }
 
-    func onAppear() async {
+    public func onAppear() async {
         let isFirstAppearance = !appeared
         appeared = true
         battery.startMonitoring()
@@ -50,12 +50,12 @@ final class WatchStatusViewModel: ObservableObject {
         status.isLoading = false
     }
 
-    func onDisappear() {
+    public func onDisappear() {
         appeared = false
         stopObservers()
     }
 
-    func handleScenePhase(isActive: Bool) {
+    public func handleScenePhase(isActive: Bool) {
         guard appeared else {
             return
         }
@@ -79,7 +79,7 @@ final class WatchStatusViewModel: ObservableObject {
         }
     }
 
-    func handleMinuteTick(_ date: Date) {
+    public func handleMinuteTick(_ date: Date) {
         let day = dateTime.formattedDate(from: date)
         let time = dateTime.formattedTime(from: date)
         if status.date != day {

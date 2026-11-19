@@ -1,9 +1,9 @@
 import Foundation
 
-struct DevWatchRGB: Equatable, Sendable {
-    var red: Double
-    var green: Double
-    var blue: Double
+public struct DevWatchRGB: Equatable, Sendable {
+    public var red: Double
+    public var green: Double
+    public var blue: Double
 
     var hex: String {
         [red, green, blue]
@@ -14,35 +14,35 @@ struct DevWatchRGB: Equatable, Sendable {
     }
 }
 
-enum EditorAppearance: String, Sendable {
+public enum EditorAppearance: String, Sendable {
     case dark
     case light
 
-    static let storageKey = "devwatch.appearance.v1"
+    public static let storageKey = "devwatch.appearance.v1"
 }
 
 /// Papéis de cor do editor. O tema claro escurece ciano, dourado, verde e roxo
 /// para continuarem legíveis no papel claro.
-struct EditorPalette: Equatable, Sendable {
-    var editorBackground: DevWatchRGB
-    var headerBackground: DevWatchRGB
-    var headerText: DevWatchRGB
-    var currentLine: DevWatchRGB
-    var border: DevWatchRGB
-    var accent: DevWatchRGB
-    var foreground: DevWatchRGB
-    var lineNumber: DevWatchRGB
-    var guide: DevWatchRGB
-    var propertyName: DevWatchRGB
-    var string: DevWatchRGB
-    var timeValue: DevWatchRGB
-    var number: DevWatchRGB
-    var keyword: DevWatchRGB
-    var punctuation: DevWatchRGB
+public struct EditorPalette: Equatable, Sendable {
+    public var editorBackground: DevWatchRGB
+    public var headerBackground: DevWatchRGB
+    public var headerText: DevWatchRGB
+    public var currentLine: DevWatchRGB
+    public var border: DevWatchRGB
+    public var accent: DevWatchRGB
+    public var foreground: DevWatchRGB
+    public var lineNumber: DevWatchRGB
+    public var guide: DevWatchRGB
+    public var propertyName: DevWatchRGB
+    public var string: DevWatchRGB
+    public var timeValue: DevWatchRGB
+    public var number: DevWatchRGB
+    public var keyword: DevWatchRGB
+    public var punctuation: DevWatchRGB
 }
 
-enum DevWatchPalette {
-    static let dark = EditorPalette(
+public enum DevWatchPalette {
+    public static let dark = EditorPalette(
         editorBackground: rgb(0x1B, 0x1E, 0x24),
         headerBackground: rgb(0x23, 0x26, 0x2E),
         headerText: rgb(0xD4, 0xD4, 0xD4),
@@ -60,7 +60,7 @@ enum DevWatchPalette {
         punctuation: rgb(0xE8, 0xE8, 0xE8)
     )
 
-    static let light = EditorPalette(
+    public static let light = EditorPalette(
         editorBackground: rgb(0xF6, 0xF3, 0xEC),
         headerBackground: rgb(0xEB, 0xE6, 0xDC),
         headerText: rgb(0x2A, 0x2E, 0x35),

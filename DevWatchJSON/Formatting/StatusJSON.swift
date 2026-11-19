@@ -1,13 +1,13 @@
 import Foundation
 
-enum JSONToken: Equatable, Sendable {
+public enum JSONToken: Equatable, Sendable {
     case string(String)
     case number(Int)
     case null
 
     /// Texto JSON do valor, usado em testes e em acessibilidade.
     /// A tela nativa não desenha o arquivo como uma string única.
-    var sourceText: String {
+    public var sourceText: String {
         switch self {
         case let .string(value):
             return "\"\(value)\""
@@ -19,10 +19,10 @@ enum JSONToken: Equatable, Sendable {
     }
 }
 
-enum StatusJSON {
-    static let weatherFallback = "--"
+public enum StatusJSON {
+    public static let weatherFallback = "--"
 
-    static func stepsToken(_ steps: DataAvailability<Int>) -> JSONToken {
+    public static func stepsToken(_ steps: DataAvailability<Int>) -> JSONToken {
         switch steps {
         case let .available(value):
             return .number(value)
@@ -32,7 +32,7 @@ enum StatusJSON {
     }
 
     /// Clima continua string. Sem dado, o fallback é `"--"`, não um número.
-    static func weatherToken(_ weather: DataAvailability<String>) -> JSONToken {
+    public static func weatherToken(_ weather: DataAvailability<String>) -> JSONToken {
         switch weather {
         case let .available(value):
             return .string(value)
@@ -42,7 +42,7 @@ enum StatusJSON {
     }
 
     /// Percentual conhecido permanece string com `%`. Valor desconhecido vira `null`.
-    static func batteryToken(_ battery: DataAvailability<String>) -> JSONToken {
+    public static func batteryToken(_ battery: DataAvailability<String>) -> JSONToken {
         switch battery {
         case let .available(value):
             return .string(value)

@@ -5,7 +5,7 @@ import Foundation
 /// HealthKit não informa se a leitura foi concedida. Nesse caso o app usa
 /// `.requested` depois que a solicitação termina sem erro. Localização pode
 /// usar `.authorized`, porque o sistema revela o status.
-enum PermissionState: Equatable, Sendable {
+public enum PermissionState: Equatable, Sendable {
     case unknown
     case notDetermined
     case requested
@@ -14,7 +14,7 @@ enum PermissionState: Equatable, Sendable {
     case unavailable
 }
 
-enum UnavailableReason: Equatable, Sendable {
+public enum UnavailableReason: Equatable, Sendable {
     case permissionDenied
     case noData
     case network
@@ -23,7 +23,7 @@ enum UnavailableReason: Equatable, Sendable {
     case unavailable
 }
 
-enum DataAvailability<Value: Equatable & Sendable>: Equatable, Sendable {
+public enum DataAvailability<Value: Equatable & Sendable>: Equatable, Sendable {
     case loading
     case available(Value)
     case unavailable(UnavailableReason)
@@ -36,29 +36,34 @@ enum DataAvailability<Value: Equatable & Sendable>: Equatable, Sendable {
     }
 }
 
-enum BatteryPowerState: Equatable, Sendable {
+public enum BatteryPowerState: Equatable, Sendable {
     case unknown
     case unplugged
     case charging
     case full
 }
 
-struct BatteryReading: Equatable, Sendable {
-    var percentage: DataAvailability<String>
-    var powerState: BatteryPowerState
+public struct BatteryReading: Equatable, Sendable {
+    public var percentage: DataAvailability<String>
+    public var powerState: BatteryPowerState
+
+    public init(percentage: DataAvailability<String>, powerState: BatteryPowerState) {
+        self.percentage = percentage
+        self.powerState = powerState
+    }
 }
 
-struct WatchStatus: Equatable, Sendable {
-    var date: String
-    var time: String
-    var steps: DataAvailability<Int>
-    var weather: DataAvailability<String>
-    var battery: DataAvailability<String>
-    var batteryPowerState: BatteryPowerState
-    var isLoading: Bool
-    var healthPermission: PermissionState
-    var locationPermission: PermissionState
-    var weatherAttribution: String?
+public struct WatchStatus: Equatable, Sendable {
+    public var date: String
+    public var time: String
+    public var steps: DataAvailability<Int>
+    public var weather: DataAvailability<String>
+    public var battery: DataAvailability<String>
+    public var batteryPowerState: BatteryPowerState
+    public var isLoading: Bool
+    public var healthPermission: PermissionState
+    public var locationPermission: PermissionState
+    public var weatherAttribution: String?
 
     static func initial(date: String, time: String) -> WatchStatus {
         WatchStatus(

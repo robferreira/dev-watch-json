@@ -1,3 +1,4 @@
+import DevWatchCore
 import Foundation
 @preconcurrency import HealthKit
 
@@ -17,7 +18,7 @@ final class HealthService: HealthServiceProtocol {
     private let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)
     private var observerQuery: HKObserverQuery?
 
-    func requestAuthorization() async -> PermissionState {
+    public func requestAuthorization() async -> PermissionState {
         guard HKHealthStore.isHealthDataAvailable(), let stepType else {
             return .unavailable
         }
@@ -40,7 +41,7 @@ final class HealthService: HealthServiceProtocol {
         }
     }
 
-    func stepsToday(now: Date) async throws -> Int {
+    public func stepsToday(now: Date) async throws -> Int {
         guard HKHealthStore.isHealthDataAvailable(), let stepType else {
             throw HealthServiceError.unavailable
         }
@@ -72,7 +73,7 @@ final class HealthService: HealthServiceProtocol {
         }
     }
 
-    func startObserving(onChange: @escaping @MainActor () -> Void) {
+    public func startObserving(onChange: @escaping @MainActor () -> Void) {
         guard let stepType else {
             return
         }
@@ -89,7 +90,7 @@ final class HealthService: HealthServiceProtocol {
         store.execute(query)
     }
 
-    func stopObserving() {
+    public func stopObserving() {
         guard let observerQuery else {
             return
         }

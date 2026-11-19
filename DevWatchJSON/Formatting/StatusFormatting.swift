@@ -1,6 +1,6 @@
 import Foundation
 
-enum StatusFormatting {
+public enum StatusFormatting {
     /// Data curta da tela, como `seg, 16 nov` ou `mon, 16 nov`.
     /// Dia e mês seguem o idioma do calendário. Sem idioma definido, usam o do sistema.
     static func dateString(from date: Date, calendar: Calendar) -> String {
@@ -22,7 +22,7 @@ enum StatusFormatting {
 
     /// Converte a fração pública do watchOS (0...1) em percentual inteiro.
     /// `-1` e qualquer valor fora de 0...1 significam nível desconhecido.
-    static func batteryPercentage(fromLevel level: Float) -> String? {
+    public static func batteryPercentage(fromLevel level: Float) -> String? {
         guard level.isFinite, level >= 0, level <= 1 else {
             return nil
         }
@@ -31,7 +31,7 @@ enum StatusFormatting {
     }
 
     /// Temperatura inteira em Celsius, no formato `23°C`.
-    static func temperatureCelsius(_ celsius: Double) -> String? {
+    public static func temperatureCelsius(_ celsius: Double) -> String? {
         guard celsius.isFinite else {
             return nil
         }

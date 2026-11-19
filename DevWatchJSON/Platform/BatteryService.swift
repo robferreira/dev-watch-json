@@ -1,3 +1,4 @@
+import DevWatchCore
 import Foundation
 import WatchKit
 
@@ -13,15 +14,15 @@ import WatchKit
 /// No simulador o retorno `-1` é comum.
 @MainActor
 final class BatteryService: BatteryServiceProtocol {
-    func startMonitoring() {
+    public func startMonitoring() {
         WKInterfaceDevice.current().isBatteryMonitoringEnabled = true
     }
 
-    func stopMonitoring() {
+    public func stopMonitoring() {
         WKInterfaceDevice.current().isBatteryMonitoringEnabled = false
     }
 
-    func currentReading() -> BatteryReading {
+    public func currentReading() -> BatteryReading {
         let device = WKInterfaceDevice.current()
         let powerState = BatteryPowerState(deviceState: device.batteryState)
         guard let percentage = StatusFormatting.batteryPercentage(fromLevel: device.batteryLevel) else {

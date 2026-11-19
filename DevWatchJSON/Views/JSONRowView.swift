@@ -1,3 +1,4 @@
+import DevWatchCore
 import SwiftUI
 
 enum JSONIndentMark {

@@ -1,6 +1,6 @@
 import Foundation
 
-enum HealthServiceError: Error, Equatable, Sendable {
+public enum HealthServiceError: Error, Equatable, Sendable {
     case permissionDenied
     case notDetermined
     case unavailable
@@ -18,7 +18,7 @@ enum HealthServiceError: Error, Equatable, Sendable {
     }
 }
 
-enum WeatherFailure: Error, Equatable, Sendable {
+public enum WeatherFailure: Error, Equatable, Sendable {
     case permissionDenied
     case network
     case unavailable
@@ -40,12 +40,12 @@ enum WeatherFailure: Error, Equatable, Sendable {
     }
 }
 
-struct WeatherResponse: Equatable, Sendable {
+public struct WeatherResponse: Equatable, Sendable {
     var result: Result<String, WeatherFailure>
     var locationPermission: PermissionState
     var attribution: String?
 
-    static func success(
+    public static func success(
         _ temperature: String,
         locationPermission: PermissionState = .authorized,
         attribution: String? = nil
@@ -57,7 +57,7 @@ struct WeatherResponse: Equatable, Sendable {
         )
     }
 
-    static func failure(
+    public static func failure(
         _ failure: WeatherFailure,
         locationPermission: PermissionState
     ) -> WeatherResponse {
@@ -69,14 +69,14 @@ struct WeatherResponse: Equatable, Sendable {
     }
 }
 
-protocol DateTimeProviding: Sendable {
+public protocol DateTimeProviding: Sendable {
     func now() -> Date
     func formattedDate(from date: Date) -> String
     func formattedTime(from date: Date) -> String
 }
 
 @MainActor
-protocol HealthServiceProtocol: AnyObject {
+public protocol HealthServiceProtocol: AnyObject {
     func requestAuthorization() async -> PermissionState
     func stepsToday(now: Date) async throws -> Int
     func startObserving(onChange: @escaping @MainActor () -> Void)
@@ -84,13 +84,13 @@ protocol HealthServiceProtocol: AnyObject {
 }
 
 @MainActor
-protocol WeatherServiceProtocol: AnyObject {
+public protocol WeatherServiceProtocol: AnyObject {
     func currentTemperature(now: Date) async -> WeatherResponse
     func cancel()
 }
 
 @MainActor
-protocol BatteryServiceProtocol: AnyObject {
+public protocol BatteryServiceProtocol: AnyObject {
     func startMonitoring()
     func stopMonitoring()
     func currentReading() -> BatteryReading

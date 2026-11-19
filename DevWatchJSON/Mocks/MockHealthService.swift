@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor
-final class MockHealthService: HealthServiceProtocol {
+public final class MockHealthService: HealthServiceProtocol {
     var permission: PermissionState = .requested
     var stepsResult: Result<Int, HealthServiceError> = .success(8241)
     private(set) var authorizationRequests = 0
@@ -9,21 +9,23 @@ final class MockHealthService: HealthServiceProtocol {
     private(set) var stopCount = 0
     private var onChange: (@MainActor () -> Void)?
 
-    func requestAuthorization() async -> PermissionState {
+    public init() {}
+
+    public func requestAuthorization() async -> PermissionState {
         authorizationRequests += 1
         return permission
     }
 
-    func stepsToday(now: Date) async throws -> Int {
+    public func stepsToday(now: Date) async throws -> Int {
         stepsRequests += 1
         return try stepsResult.get()
     }
 
-    func startObserving(onChange: @escaping @MainActor () -> Void) {
+    public func startObserving(onChange: @escaping @MainActor () -> Void) {
         self.onChange = onChange
     }
 
-    func stopObserving() {
+    public func stopObserving() {
         stopCount += 1
         onChange = nil
     }

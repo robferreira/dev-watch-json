@@ -1,4 +1,5 @@
 import CoreLocation
+import DevWatchCore
 import Foundation
 import WeatherKit
 
@@ -41,7 +42,7 @@ final class WeatherKitService: WeatherServiceProtocol {
         bindProxy()
     }
 
-    func currentTemperature(now: Date) async -> WeatherResponse {
+    public func currentTemperature(now: Date) async -> WeatherResponse {
         requestID += 1
         let requestID = self.requestID
         cancelInFlightContinuations()
@@ -99,7 +100,7 @@ final class WeatherKitService: WeatherServiceProtocol {
         }
     }
 
-    func cancel() {
+    public func cancel() {
         requestID += 1
         cancelInFlightContinuations()
         manager.stopUpdatingLocation()
