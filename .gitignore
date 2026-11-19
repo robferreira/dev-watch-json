@@ -12,3 +12,10 @@ xcuserdata/
 **/*.xcodeproj/xcuserdata/
 **/*.xcworkspace/xcuserdata/
 **/*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
