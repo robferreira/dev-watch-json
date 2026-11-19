@@ -78,7 +78,6 @@ struct ComplicationLayoutComparison: View {
             Text(title)
                 .font(.caption2)
             content()
-                .environment(\.widgetFamily, .accessoryRectangular)
                 .environment(\.widgetRenderingMode, mode)
                 .frame(width: width, height: height, alignment: .topLeading)
                 .background(slotBackground(mode))
