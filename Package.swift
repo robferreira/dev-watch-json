@@ -12,6 +12,12 @@ let package = Package(
         .macOS(.v13),
         .watchOS(.v9)
     ],
+    products: [
+        .library(
+            name: "DevWatchCore",
+            targets: ["DevWatchCore"]
+        )
+    ],
     targets: [
         .target(
             name: "DevWatchCore",
