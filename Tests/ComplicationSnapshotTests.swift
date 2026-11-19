@@ -5,18 +5,13 @@ final class ComplicationSnapshotTests: XCTestCase {
     func testAvailableValuesFollowTheComplicationExample() {
         let snapshot = ComplicationSnapshot.make(
             from: status(steps: .available(8421), weather: .available("24°C"), battery: .available("78%")),
-            now: Date(timeIntervalSince1970: 10),
-            locale: Locale(identifier: "pt_BR")
+            now: Date(timeIntervalSince1970: 10)
         )
 
-        XCTAssertEqual(snapshot.steps, .string("8.421"))
+        XCTAssertEqual(snapshot.steps, .number(8421))
         XCTAssertEqual(snapshot.weather, .string("24°C"))
         XCTAssertEqual(snapshot.battery, .string("78%"))
-    }
-
-    func testEnglishGroupingUsesAComma() {
-        let text = ComplicationSnapshot.groupedSteps(8421, locale: Locale(identifier: "en_US"))
-        XCTAssertEqual(text, "8,421")
+        XCTAssertEqual(snapshot.steps.plainText, "8421")
     }
 
     func testMissingValuesMatchTheAppFallbacks() {
@@ -26,8 +21,7 @@ final class ComplicationSnapshotTests: XCTestCase {
                 weather: .unavailable(.network),
                 battery: .unavailable(.unknown)
             ),
-            now: Date(timeIntervalSince1970: 10),
-            locale: Locale(identifier: "pt_BR")
+            now: Date(timeIntervalSince1970: 10)
         )
 
         XCTAssertEqual(snapshot.displayedSteps, .null)
@@ -41,10 +35,9 @@ final class ComplicationSnapshotTests: XCTestCase {
     func testZeroStepsStayVisible() {
         let snapshot = ComplicationSnapshot.make(
             from: status(steps: .available(0), weather: .available("23°C"), battery: .available("100%")),
-            now: Date(timeIntervalSince1970: 10),
-            locale: Locale(identifier: "pt_BR")
+            now: Date(timeIntervalSince1970: 10)
         )
-        XCTAssertEqual(snapshot.steps, .string("0"))
+        XCTAssertEqual(snapshot.steps, .number(0))
     }
 
     func testPendingDoesNotEraseAPreviousReading() {
@@ -57,7 +50,7 @@ final class ComplicationSnapshotTests: XCTestCase {
         )
 
         let resolved = proposed.resolvingPending(with: previous)
-        XCTAssertEqual(resolved.steps, .string("8.421"))
+        XCTAssertEqual(resolved.steps, .number(8421))
         XCTAssertEqual(resolved.weather, .string("--"))
         XCTAssertEqual(resolved.battery, .string("78%"))
     }
@@ -65,8 +58,7 @@ final class ComplicationSnapshotTests: XCTestCase {
     func testEntirelyPendingSnapshotIsNotUsableYet() {
         let snapshot = ComplicationSnapshot.make(
             from: .initial(date: "seg, 16 nov", time: "14:01"),
-            now: Date(timeIntervalSince1970: 0),
-            locale: Locale(identifier: "pt_BR")
+            now: Date(timeIntervalSince1970: 0)
         )
         XCTAssertFalse(snapshot.hasResolvedValue)
     }

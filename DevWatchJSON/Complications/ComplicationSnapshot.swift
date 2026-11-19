@@ -14,12 +14,15 @@ public enum DevWatchComplicationKind {
 public enum ComplicationValue: Equatable, Sendable, Codable {
     case pending
     case null
+    case number(Int)
     case string(String)
 
     public var plainText: String {
         switch self {
         case .pending, .null:
             return "null"
+        case let .number(value):
+            return String(value)
         case let .string(text):
             return text
         }
@@ -41,6 +44,9 @@ public enum ComplicationValue: Equatable, Sendable, Codable {
             try container.encode("pending", forKey: .kind)
         case .null:
             try container.encode("null", forKey: .kind)
+        case let .number(value):
+            try container.encode("number", forKey: .kind)
+            try container.encode(value, forKey: .text)
         case let .string(text):
             try container.encode("string", forKey: .kind)
             try container.encode(text, forKey: .text)
@@ -54,6 +60,8 @@ public enum ComplicationValue: Equatable, Sendable, Codable {
             self = .pending
         case "null":
             self = .null
+        case "number":
+            self = .number(try container.decode(Int.self, forKey: .text))
         case "string":
             self = .string(try container.decode(String.self, forKey: .text))
         default:
@@ -81,9 +89,9 @@ public struct ComplicationSnapshot: Equatable, Sendable, Codable {
         self.updatedAt = updatedAt
     }
 
-    /// Amostra da galeria de complicações. Não é uma medição real.
+    /// Amostra só da galeria e da prévia. O mostrador não grava este valor.
     public static let sample = ComplicationSnapshot(
-        steps: .string("8.421"),
+        steps: .number(8421),
         weather: .string("24°C"),
         battery: .string("78%"),
         updatedAt: Date(timeIntervalSinceReferenceDate: 0)
@@ -127,36 +135,21 @@ public struct ComplicationSnapshot: Equatable, Sendable, Codable {
         )
     }
 
-    public static func make(
-        from status: WatchStatus,
-        now: Date,
-        locale: Locale = .autoupdatingCurrent
-    ) -> ComplicationSnapshot {
+    public static func make(from status: WatchStatus, now: Date) -> ComplicationSnapshot {
         ComplicationSnapshot(
-            steps: stepsValue(status.steps, locale: locale),
+            steps: stepsValue(status.steps),
             weather: weatherValue(status.weather),
             battery: batteryValue(status.battery),
             updatedAt: now
         )
     }
 
-    /// Passos disponíveis viram texto agrupado, como `8.421` em pt-BR.
-    /// O app principal continua mostrando o inteiro sem separador.
-    public static func groupedSteps(_ steps: Int, locale: Locale) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        formatter.usesGroupingSeparator = true
-        return formatter.string(from: NSNumber(value: steps)) ?? String(steps)
-    }
-
-    private static func stepsValue(_ steps: DataAvailability<Int>, locale: Locale) -> ComplicationValue {
+    private static func stepsValue(_ steps: DataAvailability<Int>) -> ComplicationValue {
         switch steps {
         case .loading:
             return .pending
         case let .available(value):
-            return .string(groupedSteps(value, locale: locale))
+            return .number(value)
         case .unavailable:
             return .null
         }

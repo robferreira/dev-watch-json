@@ -40,83 +40,181 @@ struct ComplicationBackground: View {
     }
 }
 
-/// Três linhas no slot retangular. A hora fica no mostrador.
-/// O tamanho maior entra quando a altura alcança; o menor preserva o respiro no 40 mm.
+/// Cinco linhas quando o slot alcança. Três linhas quando não alcança.
+/// A hora não entra aqui: o mostrador Modular desenha a hora e a data.
 struct RectangularJSONView: View {
-    @Environment(\.widgetRenderingMode) private var renderingMode
     var snapshot: ComplicationSnapshot
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            editor(size: 11, spacing: 3, bar: 3)
-            editor(size: 10, spacing: 2, bar: 2)
+        ViewThatFits {
+            RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: true, bar: true))
+            RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: true, bar: false))
+            RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: false, bar: false))
+            RectangularDocument(snapshot: snapshot, style: .compact(bar: true))
+            RectangularDocument(snapshot: snapshot, style: .compact(bar: false))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(snapshot))
     }
+}
 
-    private func editor(size: CGFloat, spacing: CGFloat, bar: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            Rectangle()
-                .fill(tone(DevWatchPalette.dark.accent, prominent: true))
-                .frame(maxWidth: .infinity)
-                .frame(height: bar)
-                .widgetAccentable()
-            VStack(alignment: .leading, spacing: spacing) {
-                jsonLine(prefix: "{ ", key: "steps", value: snapshot.displayedSteps, suffix: ",", tint: DevWatchPalette.dark.timeValue)
-                jsonLine(prefix: "  ", key: "weather", value: snapshot.displayedWeather, suffix: ",", tint: DevWatchPalette.dark.string)
-                jsonLine(prefix: "  ", key: "battery", value: snapshot.displayedBattery, suffix: " }", tint: DevWatchPalette.dark.timeValue)
+enum RectangularStyle {
+    case full(lineNumbers: Bool, bar: Bool)
+    case compact(bar: Bool)
+
+    var showsBar: Bool {
+        switch self {
+        case let .full(_, bar), let .compact(bar):
+            return bar
+        }
+    }
+
+    var showsLineNumbers: Bool {
+        if case let .full(lineNumbers, _) = self {
+            return lineNumbers
+        }
+        return false
+    }
+
+    var fontSize: CGFloat {
+        switch self {
+        case .full:
+            return 10
+        case .compact:
+            return 12
+        }
+    }
+
+    var lineSpacing: CGFloat {
+        switch self {
+        case .full:
+            return 1
+        case .compact:
+            return 2
+        }
+    }
+}
+
+struct RectangularDocument: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    var snapshot: ComplicationSnapshot
+    var style: RectangularStyle
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.showsBar ? 2 : 0) {
+            if style.showsBar {
+                Rectangle()
+                    .fill(tone(DevWatchPalette.dark.accent, prominent: true))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 2)
+                    .widgetAccentable()
+            }
+            HStack(alignment: .top, spacing: 4) {
+                if style.showsLineNumbers {
+                    VStack(alignment: .trailing, spacing: style.lineSpacing) {
+                        ForEach(lines) { line in
+                            Text("\(line.number)")
+                                .foregroundStyle(tone(DevWatchPalette.dark.lineNumber, prominent: false))
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: style.lineSpacing) {
+                    ForEach(lines) { line in
+                        codeLine(line)
+                    }
+                }
+                .padding(.leading, style.showsLineNumbers ? 4 : 0)
+                .overlay(alignment: .leading) {
+                    if style.showsLineNumbers {
+                        Rectangle()
+                            .fill(tone(DevWatchPalette.dark.guide, prominent: false))
+                            .frame(width: 1)
+                    }
+                }
             }
             .padding(.horizontal, 4)
         }
-        .font(.system(size: size, weight: .semibold, design: .monospaced))
+        .font(.system(size: style.fontSize, weight: .semibold, design: .monospaced))
     }
 
-    private func jsonLine(
-        prefix: String,
-        key: String,
-        value: ComplicationValue,
-        suffix: String,
-        tint: DevWatchRGB
-    ) -> some View {
+    private var lines: [JSONLine] {
+        switch style {
+        case .full:
+            return [
+                .brace("{", number: 1),
+                .property("steps", snapshot.displayedSteps, role: .steps, number: 2, comma: true),
+                .property("weather", snapshot.displayedWeather, role: .weather, number: 3, comma: true),
+                .property("battery", snapshot.displayedBattery, role: .battery, number: 4, comma: false),
+                .brace("}", number: 5),
+            ]
+        case .compact:
+            return [
+                .property("steps", snapshot.displayedSteps, role: .steps, number: 1, comma: true),
+                .property("weather", snapshot.displayedWeather, role: .weather, number: 2, comma: true),
+                .property("battery", snapshot.displayedBattery, role: .battery, number: 3, comma: false),
+            ]
+        }
+    }
+
+    private func codeLine(_ line: JSONLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(prefix)
-                .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
-            Text("\"\(key)\"")
-                .foregroundStyle(tone(DevWatchPalette.dark.propertyName, prominent: false))
-            Text(": ")
-                .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
-            literal(value, tint: tint)
-                .widgetAccentable()
-            Text(suffix)
-                .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
+            if let brace = line.brace {
+                Text(brace)
+                    .foregroundStyle(tone(DevWatchPalette.dark.string, prominent: true))
+                    .widgetAccentable()
+            } else if let key = line.key, let value = line.value, let role = line.role {
+                if case .full = style {
+                    Text("  ")
+                }
+                Text("\"\(key)\"")
+                    .foregroundStyle(tone(DevWatchPalette.dark.propertyName, prominent: false))
+                Text(": ")
+                    .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
+                token(value, role: role)
+                if line.comma {
+                    Text(",")
+                        .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
+                }
+            }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.85)
     }
 
     @ViewBuilder
-    private func literal(_ value: ComplicationValue, tint: DevWatchRGB) -> some View {
-        switch value {
-        case .pending, .null:
+    private func token(_ value: ComplicationValue, role: JSONLine.Role) -> some View {
+        switch (role, value) {
+        case (.steps, let .number(number)):
+            Text(String(number))
+                .foregroundStyle(tone(DevWatchPalette.dark.timeValue, prominent: true))
+                .widgetAccentable()
+        case (.steps, let .string(text)):
+            Text(text)
+                .foregroundStyle(tone(DevWatchPalette.dark.timeValue, prominent: true))
+                .widgetAccentable()
+        case (.weather, let .string(text)):
+            quoted(text, color: DevWatchPalette.dark.string)
+        case (.battery, let .string(text)):
+            quoted(text, color: DevWatchPalette.dark.timeValue)
+        default:
             Text("null")
                 .foregroundStyle(tone(DevWatchPalette.dark.keyword, prominent: true))
-        case let .string(text):
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text("\"")
-                    .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
-                Text(escaped(text))
-                    .foregroundStyle(tone(tint, prominent: true))
-                Text("\"")
-                    .foregroundStyle(tone(DevWatchPalette.dark.punctuation, prominent: false))
-            }
+                .widgetAccentable()
         }
     }
 
-    /// No modo colorido, as cores do editor. No modo tingido pelo mostrador,
-    /// o sistema descarta a cor própria: o valor fica em primeiro plano e a
-    /// pontuação um pouco mais baixa, para a linha continuar legível.
+    private func quoted(_ text: String, color: DevWatchRGB) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text("\"")
+            Text(escaped(text))
+            Text("\"")
+        }
+        .foregroundStyle(tone(color, prominent: true))
+        .widgetAccentable()
+    }
+
+    /// No modo colorido, as cores do editor. Quando o mostrador tinge a
+    /// complicação, o sistema ignora essas cores e o contraste fica no peso.
     private func tone(_ rgb: DevWatchRGB, prominent: Bool) -> Color {
         guard renderingMode == .fullColor else {
             return prominent ? .primary : .primary.opacity(0.82)
@@ -128,6 +226,36 @@ struct RectangularJSONView: View {
         text
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
+    }
+}
+
+private struct JSONLine: Identifiable {
+    enum Role {
+        case steps
+        case weather
+        case battery
+    }
+
+    let number: Int
+    let brace: String?
+    let key: String?
+    let value: ComplicationValue?
+    let role: Role?
+    let comma: Bool
+    var id: Int { number }
+
+    static func brace(_ text: String, number: Int) -> JSONLine {
+        JSONLine(number: number, brace: text, key: nil, value: nil, role: nil, comma: false)
+    }
+
+    static func property(
+        _ key: String,
+        _ value: ComplicationValue,
+        role: Role,
+        number: Int,
+        comma: Bool
+    ) -> JSONLine {
+        JSONLine(number: number, brace: nil, key: key, value: value, role: role, comma: comma)
     }
 }
 

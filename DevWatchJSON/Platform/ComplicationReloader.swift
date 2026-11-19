@@ -8,12 +8,8 @@ import WidgetKit
 /// sendo a do sistema. Esta recarga acontece quando passos, clima ou bateria
 /// mudam enquanto o app está aberto.
 enum ComplicationReloader {
-    static func publish(
-        _ status: WatchStatus,
-        now: Date = Date(),
-        locale: Locale = .autoupdatingCurrent
-    ) {
-        let proposed = ComplicationSnapshot.make(from: status, now: now, locale: locale)
+    static func publish(_ status: WatchStatus, now: Date = Date()) {
+        let proposed = ComplicationSnapshot.make(from: status, now: now)
         let previous = ComplicationSnapshotStore.load()
         let resolved = proposed.resolvingPending(with: previous)
         guard resolved.hasResolvedValue else {

@@ -263,7 +263,7 @@ Só depois desse teste dá para marcar os dois últimos critérios do MVP.
 
 ## 17. Complicação no mostrador
 
-A extensão `DevWatchJSON Complication` desenha `steps`, `weather` e `battery` no slot retangular do mostrador. A hora não entra nela.
+A extensão `DevWatchJSON Complication` desenha `steps`, `weather` e `battery` no slot retangular do mostrador Modular. A hora e a data não entram nela. Se a altura alcançar, o JSON tem cinco linhas, números de linha e a barra azul. Se não alcançar, ficam três linhas.
 
 O app grava um snapshot no App Group `group.br.com.robinsonferreira.DevWatchJSON` e pede recarga com `WidgetCenter`. A extensão não lê HealthKit, localização nem bateria por conta própria.
 
