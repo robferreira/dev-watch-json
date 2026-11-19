@@ -18,6 +18,22 @@
   ],
   "files": [
     { "kind": "folder", "path": "DevWatchJSON Watch App", "target-membership": [ "DevWatchJSON Watch App" ] },
+    { "kind": "folder", "path": "../DevWatchJSON/App", "target-membership": [ "DevWatchJSON Watch App" ] },
+    { "kind": "folder", "path": "../DevWatchJSON/Views", "target-membership": [ "DevWatchJSON Watch App" ] },
+    { "kind": "folder", "path": "../DevWatchJSON/Platform", "target-membership": [ "DevWatchJSON Watch App" ] },
+    {
+      "kind": "folder",
+      "path": "../DevWatchJSON/Theme",
+      "target-membership": [ "DevWatchJSON Watch App" ],
+      "membership-exceptions": [
+        {
+          "target": "DevWatchJSON Watch App",
+          "exclusions": [
+            "DevWatchPalette.swift",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "DevWatchJSON Watch AppTests", "target-membership": [ "DevWatchJSON Watch AppTests" ] },
     { "kind": "folder", "path": "DevWatchJSON Watch AppUITests", "target-membership": [ "DevWatchJSON Watch AppUITests" ] },
     { "kind": "group", "name": "Frameworks" },

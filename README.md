@@ -157,24 +157,7 @@ Crie o projeto no Mac. Não copie um `.xcodeproj` feito à mão.
 7. Confirme no navegador do projeto que existe um único target de aplicativo watchOS.
 8. Apague o `ContentView.swift` gerado, se ele não for usado.
 9. Não arraste a pasta `DevWatchJSON` inteira para o target. O pacote `DevWatchCore` já compila Models, Formatting, ViewModels, Services, Mocks e `Theme/DevWatchPalette.swift`. Incluir esses arquivos de novo duplica o módulo.
-10. Adicione ao target somente os arquivos que o pacote exclui. No Xcode: File → Add Files to "…". Selecione os arquivos abaixo no clone. Desmarque "Copy items if needed". Em Added folders, escolha "Create groups". Marque só o target do app. Não use symlink: o Xcode não compila o conteúdo de um link como se fosse um grupo de fontes.
-
-Arquivos Swift do target do relógio, e só estes:
-
-- `DevWatchJSON/App/DevWatchJSONApp.swift`
-- `DevWatchJSON/Views/StatusView.swift`
-- `DevWatchJSON/Views/JSONRowView.swift`
-- `DevWatchJSON/Views/TimeRowView.swift`
-- `DevWatchJSON/Views/JSONMetrics.swift`
-- `DevWatchJSON/Views/View+OnValueChange.swift`
-- `DevWatchJSON/Platform/AppDependencies.swift`
-- `DevWatchJSON/Platform/HealthService.swift`
-- `DevWatchJSON/Platform/WeatherKitService.swift`
-- `DevWatchJSON/Platform/BatteryService.swift`
-- `DevWatchJSON/Theme/DevWatchColors.swift`
-- `DevWatchJSON/Theme/DevWatchTypography.swift`
-
-Não adicione `Theme/DevWatchPalette.swift`. Ele já entra por `DevWatchCore`.
+10. O `project.xcproj` já inclui, como pastas sincronizadas e sem cópia, `DevWatchJSON/App`, `Views` e `Platform`. A pasta `Theme` entra no mesmo target, com `DevWatchPalette.swift` excluído, porque esse arquivo já pertence ao `DevWatchCore`. Não recrie symlinks dessas pastas dentro de `XcodeApp`.
 
 11. Deployment target: o menor valor oferecido que seja pelo menos 9.0.
 12. Em Build Settings, Swift Language Version 6 e Strict Concurrency Complete, se o Xcode expuser essas opções.
