@@ -25,7 +25,7 @@
 	<key>MinimumOSVersion</key>
 	<string>9.0</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>O DevWatch JSON lê quantos passos você deu hoje para mostrar o número em status.json.</string>
+	<string>O DevWatch JSON utiliza seus dados de passos para mostrar sua atividade diária no relógio.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>O DevWatch JSON usa a sua localização enquanto o app está aberto para buscar a temperatura atual.</string>
 	<key>WKApplication</key>

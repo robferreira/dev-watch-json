@@ -101,12 +101,15 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "../DevWatchJSON/Resources/DevWatchJSON.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "S7N554G5DM",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_CFBundleDisplayName": "DevWatchJSON",
+        "INFOPLIST_KEY_NSHealthShareUsageDescription": "O DevWatch JSON utiliza seus dados de passos para mostrar sua atividade diária no relógio.",
+        "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "O DevWatch JSON usa a sua localização enquanto o app está aberto para buscar a temperatura atual.",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown",
         "INFOPLIST_KEY_WKWatchOnly": "YES",
         "LD_RUNPATH_SEARCH_PATHS": [
