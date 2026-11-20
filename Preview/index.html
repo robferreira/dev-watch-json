@@ -6,34 +6,36 @@
   <title>DevWatch JSON — prévia</title>
   <style>
     :root {
-      --editor: #1b1e24;
-      --header: #23262e;
-      --header-text: #d4d4d4;
-      --border: #3c3c3c;
+      --screen: #000000;
+      --card: #0f1218;
+      --card-border: #1f242d;
+      --tile: #1b1f27;
+      --clock: #ffffff;
+      --bar-rest: #2a2f38;
       --accent: #3c9ae8;
       --punct: #e8e8e8;
+      --brace: #e8c547;
       --ln: #6e7681;
-      --guide: #4a5160;
       --key: #4fd0e8;
       --string: #e8c547;
-      --time-color: #b5f04a;
-      --number: #c678dd;
+      --green: #b5f04a;
       --keyword: #7aa2f7;
     }
 
     .screen.light {
-      --editor: #f6f3ec;
-      --header: #ebe6dc;
-      --header-text: #2a2e35;
-      --border: #d2cbbf;
+      --screen: #e9e4da;
+      --card: #f6f3ec;
+      --card-border: #d2cbbf;
+      --tile: #ddd6ca;
+      --clock: #2a2e35;
+      --bar-rest: #c8c1b4;
       --accent: #1c6aad;
       --punct: #2a2e35;
+      --brace: #8a6410;
       --ln: #7c776e;
-      --guide: #c8c1b4;
       --key: #0c7490;
       --string: #8a6410;
-      --time-color: #2e7a14;
-      --number: #8530a0;
+      --green: #2e7a14;
       --keyword: #3558b0;
     }
 
@@ -91,18 +93,16 @@
 
     .screen {
       --code: 11px;
-      --time: 13px;
       --ln-size: 9px;
-      --gutter: 12px;
-      --gap: 7px;
+      --gutter: 10px;
+      --gap: 6px;
+      --clock-size: 34px;
       width: 162px;
       height: 197px;
       overflow: hidden;
       border-radius: 32px;
-      background: var(--editor);
+      background: var(--screen);
       color: var(--punct);
-      font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
-      font-variant-ligatures: none;
     }
 
     .screen.overflow {
@@ -114,59 +114,78 @@
       height: 100%;
       display: flex;
       flex-direction: column;
-      padding: 10px 4px 8px;
+      padding: 14px 7px 12px;
     }
 
-    .tabbar { background: var(--header); }
-
-    .tab-row {
+    .face-top {
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 4px 1px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
     }
 
-    .logo {
+    .logo-tile {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--tile);
       color: var(--accent);
-      font-size: 11px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .clock {
+      color: var(--clock);
+      font-family: "SF Pro Rounded", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      font-size: var(--clock-size);
+      font-weight: 500;
       line-height: 1;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .tab {
-      margin: 0;
-      color: var(--header-text);
-      font-size: 11px;
-      line-height: 1.2;
-    }
-
-    .flex { flex: 1; }
-
-    .dot {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: var(--ln);
-    }
-
-    .more {
-      color: var(--ln);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0;
-    }
-
-    .tab-accent {
-      width: 74px;
+    .face-bar {
+      position: relative;
       height: 2px;
-      margin-left: 2px;
+      margin: 7px 0 5px;
+      border-radius: 1px;
+      background: var(--bar-rest);
+    }
+
+    .face-bar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 34%;
+      height: 100%;
+      border-radius: 1px;
       background: var(--accent);
+    }
+
+    .editor-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 4px 3px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
     }
 
     .code {
       flex: 1;
       min-height: 0;
+      min-width: 0;
       overflow: hidden;
+      font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+      font-variant-ligatures: none;
     }
 
     .sheet {
@@ -182,7 +201,7 @@
       left: calc(var(--gutter) + (var(--gap) - 1px) / 2);
       width: 1px;
       background: var(--ln);
-      opacity: 0.85;
+      opacity: 0.6;
     }
 
     .row {
@@ -191,7 +210,7 @@
       width: max-content;
       white-space: pre;
       font-size: var(--code);
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .ln {
@@ -206,36 +225,14 @@
     .indent {
       flex: none;
       width: 1.15em;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .fold {
-      width: 0.42em;
-      height: 0.26em;
-      border-right: 1px solid var(--ln);
-      border-bottom: 1px solid var(--ln);
-      transform: rotate(45deg) translateY(-0.12em);
-    }
-
-    .guide {
-      box-shadow: inset 1px 0 0 var(--guide);
     }
 
     .key { color: var(--key); }
     .str { color: var(--string); }
-    .num { color: var(--number); }
+    .green { color: var(--green); }
+    .brace { color: var(--brace); }
     .punct { color: var(--punct); }
     .kw { color: var(--keyword); }
-
-    .time-value {
-      color: var(--time-color);
-      font-size: var(--time);
-      font-weight: 700;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
 
     .panel h1 {
       margin: 0 0 8px;
@@ -302,17 +299,14 @@
           <span class="button"></span>
           <div class="screen" id="screen">
             <div class="safe">
-              <div class="tabbar">
-                <div class="tab-row">
-                  <span class="logo">&lt;&gt;</span>
-                  <span class="tab">status.json</span>
-                  <span class="flex"></span>
-                  <span class="dot"></span>
-                  <span class="more">···</span>
-                </div>
-                <div class="tab-accent"></div>
+              <div class="face-top">
+                <span class="logo-tile" aria-hidden="true">&lt;/&gt;</span>
+                <span class="clock" id="clock"></span>
               </div>
-              <div class="code" id="code"></div>
+              <div class="face-bar" aria-hidden="true"></div>
+              <div class="editor-card">
+                <div class="code" id="code"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -322,8 +316,8 @@
     <section class="panel">
       <h1>DevWatch JSON</h1>
       <p>
-        Prévia local do visual. O aplicativo do relógio é SwiftUI.
-        Data e hora são as do Windows. Passos, clima e bateria desta página são simulados.
+        Prévia local do visual. A hora grande representa o relógio do watchOS no mostrador.
+        A data entra no JSON. Data e hora são as do Windows. Passos, clima e bateria desta página são simulados.
       </p>
       <div class="sizes">
         <button type="button" data-size="40" aria-pressed="true">40 mm</button>
@@ -346,51 +340,52 @@
   </main>
   <script>
     const sizes = {
-      40: { width: 162, height: 197, radius: 32, label: "40 mm · 162×197 pt · 324×394 px" },
-      44: { width: 184, height: 224, radius: 36, label: "44 mm · 184×224 pt · 368×448 px" }
+      40: { width: 162, height: 197, radius: 32, clock: 34, label: "40 mm · 162×197 pt · 324×394 px" },
+      44: { width: 184, height: 224, radius: 36, clock: 38, label: "44 mm · 184×224 pt · 368×448 px" }
     };
 
     const scales = [
-      { name: "large", code: 11, time: 13, line: 9, gutter: 10, gap: 6 },
-      { name: "medium", code: 10, time: 12, line: 8, gutter: 9, gap: 5 },
-      { name: "compact", code: 9, time: 11, line: 8, gutter: 9, gap: 4 }
+      { name: "large", code: 11, line: 9, gutter: 10, gap: 6 },
+      { name: "medium", code: 10, line: 8, gutter: 9, gap: 5 },
+      { name: "compact", code: 9, line: 8, gutter: 9, gap: 4 }
     ];
 
     const scenarios = {
       sample: {
-        steps: { type: "number", value: "8241" },
-        weather: { type: "string", value: "23°C" },
+        steps: { type: "number", value: "8421" },
+        weather: { type: "string", value: "24°C" },
         battery: { type: "string", value: "78%" }
       },
       denied: {
         steps: { type: "null" },
-        weather: { type: "string", value: "23°C" },
+        weather: { type: "string", value: "24°C" },
         battery: { type: "string", value: "78%" }
       },
       zero: {
         steps: { type: "number", value: "0" },
-        weather: { type: "string", value: "23°C" },
+        weather: { type: "string", value: "24°C" },
         battery: { type: "string", value: "78%" }
       },
       offline: {
-        steps: { type: "number", value: "8241" },
+        steps: { type: "number", value: "8421" },
         weather: { type: "string", value: "--" },
         battery: { type: "string", value: "78%" }
       },
       battery: {
-        steps: { type: "number", value: "8241" },
-        weather: { type: "string", value: "23°C" },
+        steps: { type: "number", value: "8421" },
+        weather: { type: "string", value: "24°C" },
         battery: { type: "null" }
       },
       long: {
         steps: { type: "number", value: "128450" },
-        weather: { type: "string", value: "23°C" },
+        weather: { type: "string", value: "24°C" },
         battery: { type: "string", value: "100%" }
       }
     };
 
     const screen = document.getElementById("screen");
     const code = document.getElementById("code");
+    const clock = document.getElementById("clock");
     const slot = document.getElementById("slot");
     const report = document.getElementById("report");
     let sizeName = "40";
@@ -401,10 +396,7 @@
     }
 
     function formatDate(date) {
-      const clean = (value) => value.replace(/\./g, "").toLocaleLowerCase();
-      const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
-      const month = new Intl.DateTimeFormat(undefined, { month: "short" }).format(date);
-      return clean(weekday) + ", " + date.getDate() + " " + clean(month);
+      return pad(date.getDate()) + "/" + pad(date.getMonth() + 1) + "/" + date.getFullYear();
     }
 
     function formatTime(date) {
@@ -418,40 +410,42 @@
         .replaceAll(">", "&gt;");
     }
 
-    function valueHTML(token, emphasize) {
+    function valueHTML(token, colorClass) {
       if (token.type === "string") {
-        const quoteClass = emphasize ? "time-value" : "str";
-        const content = emphasize
-          ? '<span class="time-value">' + escapeHTML(token.value) + "</span>"
-          : '<span class="str">' + escapeHTML(token.value) + "</span>";
-        return '<span class="' + quoteClass + '">"</span>' + content + '<span class="' + quoteClass + '">"</span>';
+        return '<span class="' + colorClass + '">"' + escapeHTML(token.value) + '"</span>';
       }
       if (token.type === "number") {
-        return '<span class="num">' + escapeHTML(token.value) + "</span>";
+        return '<span class="green">' + escapeHTML(token.value) + "</span>";
       }
       return '<span class="kw">null</span>';
     }
 
-    function row(line, inner, className) {
-      return '<div class="row ' + className + '"><span class="ln">' + line + "</span>" + inner + "</div>";
+    function row(line, inner) {
+      return '<div class="row"><span class="ln">' + line + "</span>" + inner + "</div>";
     }
 
-    function indentMark(kind) {
-      if (kind === "fold") return '<span class="indent"><span class="fold"></span></span>';
-      if (kind === "guide") return '<span class="indent guide"></span><span class="indent"></span>';
-      return '<span class="indent"></span>';
+    function property(line, key, valueMarkup, comma) {
+      return row(
+        line,
+        '<span class="indent"></span>' +
+          '<span class="key">"' + key + '"</span>' +
+          '<span class="punct">: </span>' +
+          valueMarkup +
+          (comma ? '<span class="punct">,</span>' : "")
+      );
     }
 
     function render() {
       const now = new Date();
       const data = scenarios[scenarioName];
+      clock.textContent = formatTime(now);
       const lines = [
-        row(1, '<span class="punct">{</span>', ""),
-        row(2, indentMark() + '<span class="key">"date"</span><span class="punct">: </span><span class="str">"' + formatDate(now) + '"</span><span class="punct">,</span>', ""),
-        row(3, indentMark() + '<span class="key">"steps"</span><span class="punct">: </span>' + valueHTML(data.steps, false) + '<span class="punct">,</span>', ""),
-        row(4, indentMark() + '<span class="key">"weather"</span><span class="punct">: </span>' + valueHTML(data.weather, false) + '<span class="punct">,</span>', ""),
-        row(5, indentMark() + '<span class="key">"battery"</span><span class="punct">: </span>' + valueHTML(data.battery, false), ""),
-        row(6, '<span class="punct">}</span>', "")
+        row(1, '<span class="brace">{</span>'),
+        property(2, "date", valueHTML({ type: "string", value: formatDate(now) }, "str"), true),
+        property(3, "steps", valueHTML(data.steps, "green"), true),
+        property(4, "weather", valueHTML(data.weather, "str"), true),
+        property(5, "battery", valueHTML(data.battery, "green"), false),
+        row(6, '<span class="brace">}</span>')
       ];
       code.innerHTML = '<div class="sheet">' + lines.join("") + "</div>";
       fit();
@@ -459,7 +453,6 @@
 
     function applyScale(scale) {
       screen.style.setProperty("--code", scale.code + "px");
-      screen.style.setProperty("--time", scale.time + "px");
       screen.style.setProperty("--ln-size", scale.line + "px");
       screen.style.setProperty("--gutter", scale.gutter + "px");
       screen.style.setProperty("--gap", scale.gap + "px");
@@ -494,7 +487,7 @@
       const size = sizes[sizeName];
       report.textContent = [
         size.label,
-        "escala: " + chosen.name + " · texto " + chosen.code + " pt · hora " + chosen.time + " pt",
+        "escala: " + chosen.name + " · texto " + chosen.code + " pt · hora " + size.clock + " pt",
         "largura útil " + measurement.limit + " px · linha " + measurement.widest + " px",
         overflow ? "não cabe nesta estimativa de área útil" : "cabe sem rolagem",
         "fonte da prévia: " + font
@@ -507,6 +500,7 @@
       screen.style.width = size.width + "px";
       screen.style.height = size.height + "px";
       screen.style.borderRadius = size.radius + "px";
+      screen.style.setProperty("--clock-size", size.clock + "px");
       const caseWidth = size.width + 24;
       const caseHeight = size.height + 24;
       slot.style.width = caseWidth * 2 + "px";
@@ -527,6 +521,7 @@
         document.querySelectorAll("[data-theme]").forEach((item) => {
           item.setAttribute("aria-pressed", item === button ? "true" : "false");
         });
+        render();
       });
     });
 

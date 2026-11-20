@@ -40,8 +40,8 @@ struct ComplicationBackground: View {
     }
 }
 
-/// Cinco linhas quando o slot alcança. Três linhas quando não alcança.
-/// A hora não entra aqui: o mostrador Modular desenha a hora e a data.
+/// Seis linhas quando o slot alcança. Quatro linhas quando não alcança.
+/// A hora não entra aqui: o mostrador Modular desenha a hora.
 struct RectangularJSONView: View {
     var snapshot: ComplicationSnapshot
 
@@ -49,6 +49,8 @@ struct RectangularJSONView: View {
         ViewThatFits {
             RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: true, bar: true))
             RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: true, bar: false))
+            RectangularDocument(snapshot: snapshot, style: .dense(bar: true))
+            RectangularDocument(snapshot: snapshot, style: .dense(bar: false))
             RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: false, bar: false))
             RectangularDocument(snapshot: snapshot, style: .compact(tight: false))
             RectangularDocument(snapshot: snapshot, style: .compact(tight: true))
@@ -61,11 +63,14 @@ struct RectangularJSONView: View {
 
 enum RectangularStyle {
     case full(lineNumbers: Bool, bar: Bool)
+    /// Documento completo com números de linha em 9 pt e entrelinha justa,
+    /// para as seis linhas caberem nos 69 pt do slot de 40 mm.
+    case dense(bar: Bool)
     case compact(tight: Bool)
 
     var showsBar: Bool {
         switch self {
-        case let .full(_, bar):
+        case let .full(_, bar), let .dense(bar):
             return bar
         case .compact:
             return false
@@ -73,16 +78,29 @@ enum RectangularStyle {
     }
 
     var showsLineNumbers: Bool {
-        if case let .full(lineNumbers, _) = self {
+        switch self {
+        case let .full(lineNumbers, _):
             return lineNumbers
+        case .dense:
+            return true
+        case .compact:
+            return false
         }
-        return false
+    }
+
+    var showsBraces: Bool {
+        if case .compact = self {
+            return false
+        }
+        return true
     }
 
     var fontSize: CGFloat {
         switch self {
         case .full:
             return 10
+        case .dense:
+            return 9
         case let .compact(tight):
             return tight ? 10 : 11
         }
@@ -90,11 +108,19 @@ enum RectangularStyle {
 
     var lineSpacing: CGFloat {
         switch self {
-        case .full:
+        case .full, .dense:
             return 0
         case let .compact(tight):
             return tight ? 0 : 1
         }
+    }
+
+    var font: Font {
+        let base = Font.system(size: fontSize, weight: .semibold, design: .monospaced)
+        if case .dense = self {
+            return base.leading(.tight)
+        }
+        return base
     }
 }
 
@@ -137,12 +163,12 @@ struct RectangularDocument: View {
             }
             .padding(.horizontal, 4)
         }
-        .font(.system(size: style.fontSize, weight: .semibold, design: .monospaced))
+        .font(style.font)
     }
 
     private var lines: [JSONLine] {
         switch style {
-        case .full:
+        case .full, .dense:
             return [
                 .brace("{", number: 1),
                 .property("date", snapshot.displayedDate, role: .date, number: 2, comma: true),
@@ -168,7 +194,7 @@ struct RectangularDocument: View {
                     .foregroundStyle(tone(DevWatchPalette.dark.string, prominent: true))
                     .widgetAccentable()
             } else if let key = line.key, let value = line.value, let role = line.role {
-                if case .full = style {
+                if style.showsBraces {
                     Text("  ")
                 }
                 Text("\"\(key)\"")
@@ -298,6 +324,20 @@ struct CornerStepsView: View {
             .widgetLabel {
                 Text("steps")
             }
+    }
+}
+
+struct LogoComplicationView: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        Text("</>")
+            .font(.system(size: 15, weight: .bold, design: .monospaced))
+            .minimumScaleFactor(0.6)
+            .lineLimit(1)
+            .foregroundStyle(renderingMode == .fullColor ? Color(devWatch: DevWatchPalette.dark.accent) : .primary)
+            .widgetAccentable()
+            .accessibilityLabel("DevWatch JSON")
     }
 }
 

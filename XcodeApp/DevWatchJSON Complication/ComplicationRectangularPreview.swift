@@ -20,7 +20,7 @@ struct ComplicationLayoutComparison: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Prévia de layout. Não é a leitura do relógio.")
                 .font(.caption)
-            Text("Hora e data ficam no mostrador, acima deste slot.")
+            Text("A hora fica no mostrador, acima deste slot.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             labeledSlot(
@@ -38,6 +38,14 @@ struct ComplicationLayoutComparison: View {
                 mode: .fullColor
             ) {
                 RectangularDocument(snapshot: .sample, style: .full(lineNumbers: true, bar: true))
+            }
+            labeledSlot(
+                "162×69 colorido, seis linhas em 9 pt",
+                width: RectangularComplicationMetrics.widthWithoutTitle,
+                height: RectangularComplicationMetrics.heightWithoutTitle,
+                mode: .fullColor
+            ) {
+                RectangularDocument(snapshot: .sample, style: .dense(bar: true))
             }
             labeledSlot(
                 "162×69 colorido, quatro propriedades",
@@ -110,4 +118,10 @@ struct ComplicationLayoutComparison: View {
     DevWatchStatusWidget()
 } timeline: {
     StatusEntry(date: .now, snapshot: .sample)
+}
+
+#Preview("Logo circular", as: .accessoryCircular) {
+    DevWatchLogoWidget()
+} timeline: {
+    LogoEntry(date: .now)
 }

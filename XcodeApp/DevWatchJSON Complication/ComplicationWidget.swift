@@ -6,6 +6,41 @@ import WidgetKit
 struct DevWatchComplicationBundle: WidgetBundle {
     var body: some Widget {
         DevWatchStatusWidget()
+        DevWatchLogoWidget()
+    }
+}
+
+struct DevWatchLogoWidget: Widget {
+    static let kind = "DevWatchJSONLogo"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: Self.kind, provider: LogoTimelineProvider()) { _ in
+            LogoComplicationView()
+                .containerBackground(for: .widget) {
+                    AccessoryWidgetBackground()
+                }
+        }
+        .configurationDisplayName("</>")
+        .description("Logo do DevWatch JSON. Abre o app.")
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+struct LogoEntry: TimelineEntry {
+    let date: Date
+}
+
+struct LogoTimelineProvider: TimelineProvider {
+    func placeholder(in context: Context) -> LogoEntry {
+        LogoEntry(date: Date())
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (LogoEntry) -> Void) {
+        completion(LogoEntry(date: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<LogoEntry>) -> Void) {
+        completion(Timeline(entries: [LogoEntry(date: Date())], policy: .never))
     }
 }
 
