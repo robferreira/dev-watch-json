@@ -37,7 +37,6 @@ struct StatusView: View {
         }
         .environment(\.devWatchColors, colors)
         .background(colors.editorBackground.ignoresSafeArea())
-        .persistentSystemOverlays(.hidden)
         .task {
             await viewModel.onAppear()
         }
@@ -110,41 +109,36 @@ struct StatusView: View {
     private func jsonDocument(metrics: JSONMetrics) -> some View {
         let status = viewModel.status
         return VStack(alignment: .leading, spacing: 2) {
-            JSONBraceView(line: 1, symbol: "{", metrics: metrics)
-            JSONRowView(
-                line: 2,
-                name: "date",
-                token: .string(status.date),
-                showsComma: true,
-                metrics: metrics
-            )
-            TimeRowView(line: 3, time: status.time, metrics: metrics)
-            JSONRowView(
-                line: 4,
-                name: "steps",
-                token: StatusJSON.stepsToken(status.steps),
-                showsComma: true,
-                metrics: metrics
-            )
-            JSONWeatherOpenRow(line: 5, metrics: metrics)
-            JSONRowView(
-                line: 6,
-                name: "temp",
-                token: StatusJSON.weatherToken(status.weather),
-                showsComma: false,
-                metrics: metrics,
-                mark: .guide,
-                nestLevel: 1
-            )
-            JSONBraceView(line: 7, symbol: "}", metrics: metrics, indented: true, showsComma: true)
-            JSONRowView(
-                line: 8,
-                name: "battery",
-                token: StatusJSON.batteryToken(status.battery),
-                showsComma: false,
-                metrics: metrics
-            )
-            JSONBraceView(line: 9, symbol: "}", metrics: metrics)
+        JSONBraceView(line: 1, symbol: "{", metrics: metrics)
+        JSONRowView(
+            line: 2,
+            name: "date",
+            token: .string(status.date),
+            showsComma: true,
+            metrics: metrics
+        )
+        JSONRowView(
+            line: 3,
+            name: "steps",
+            token: StatusJSON.stepsToken(status.steps),
+            showsComma: true,
+            metrics: metrics
+        )
+        JSONRowView(
+            line: 4,
+            name: "weather",
+            token: StatusJSON.weatherToken(status.weather),
+            showsComma: true,
+            metrics: metrics
+        )
+        JSONRowView(
+            line: 5,
+            name: "battery",
+            token: StatusJSON.batteryToken(status.battery),
+            showsComma: false,
+            metrics: metrics
+        )
+        JSONBraceView(line: 6, symbol: "}", metrics: metrics)
         }
         .fixedSize(horizontal: true, vertical: true)
         .padding(.leading, 1)

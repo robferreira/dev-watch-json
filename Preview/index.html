@@ -448,13 +448,10 @@
       const lines = [
         row(1, '<span class="punct">{</span>', ""),
         row(2, indentMark() + '<span class="key">"date"</span><span class="punct">: </span><span class="str">"' + formatDate(now) + '"</span><span class="punct">,</span>', ""),
-        row(3, indentMark() + '<span class="key">"time"</span><span class="punct">: </span>' + valueHTML({ type: "string", value: formatTime(now) }, true) + '<span class="punct">,</span>', ""),
-        row(4, indentMark() + '<span class="key">"steps"</span><span class="punct">: </span>' + valueHTML(data.steps, false) + '<span class="punct">,</span>', ""),
-        row(5, indentMark("fold") + '<span class="key">"weather"</span><span class="punct">: {</span>', ""),
-        row(6, indentMark("guide") + '<span class="key">"temp"</span><span class="punct">: </span>' + valueHTML(data.weather, false), ""),
-        row(7, indentMark() + '<span class="punct">},</span>', ""),
-        row(8, indentMark() + '<span class="key">"battery"</span><span class="punct">: </span>' + valueHTML(data.battery, false), ""),
-        row(9, '<span class="punct">}</span>', "")
+        row(3, indentMark() + '<span class="key">"steps"</span><span class="punct">: </span>' + valueHTML(data.steps, false) + '<span class="punct">,</span>', ""),
+        row(4, indentMark() + '<span class="key">"weather"</span><span class="punct">: </span>' + valueHTML(data.weather, false) + '<span class="punct">,</span>', ""),
+        row(5, indentMark() + '<span class="key">"battery"</span><span class="punct">: </span>' + valueHTML(data.battery, false), ""),
+        row(6, '<span class="punct">}</span>', "")
       ];
       code.innerHTML = '<div class="sheet">' + lines.join("") + "</div>";
       fit();

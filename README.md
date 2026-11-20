@@ -1,21 +1,18 @@
 # DevWatch JSON
 
-Dashboard pessoal para o Apple Watch SE 3. A tela mostra um `status.json` em editor, no tema escuro ou no tema claro, com data, hora, passos, temperatura e bateria. O app é somente watchOS, sem aplicativo de iPhone.
+Dashboard pessoal para o Apple Watch SE 3. A tela mostra um `status.json` em editor, no tema escuro ou no tema claro, com data, passos, temperatura e bateria. A hora fica com o watchOS. O app é somente watchOS, sem aplicativo de iPhone.
 
 Este repositório foi escrito no Windows. Ele ainda não foi aberto no Xcode, não foi compilado e não foi instalado em um Apple Watch.
 
 ## 1. Visão geral
 
-O relógio exibe um arquivo JSON, não um painel de fitness. O horário é a linha maior. Os outros valores ficam no tamanho do código. Toque em `···` para alternar entre o tema escuro e o tema claro. A escolha fica gravada no relógio. A prévia tem os botões Escuro e Claro.
+O relógio exibe um arquivo JSON, não um painel de fitness. A hora, quando o watchOS a mostra, é a do sistema. O JSON traz data, passos, clima e bateria no tamanho do código. Toque em `···` para alternar entre o tema escuro e o tema claro. A escolha fica gravada no relógio. A prévia tem os botões Escuro e Claro.
 
 ```json
 {
   "date": "seg, 16 nov",
-  "time": "14:01",
   "steps": 8241,
-  "weather": {
-    "temp": "23°C"
-  },
+  "weather": "23°C",
   "battery": "78%"
 }
 ```
@@ -25,9 +22,8 @@ Origem de cada campo:
 | Campo | Tipo na tela | Origem |
 | --- | --- | --- |
 | `date` | string curta no idioma do relógio, como `seg, 16 nov` | calendário, fuso e idioma do sistema |
-| `time` | string `HH:mm`, em verde | relógio, atualizado a cada minuto |
 | `steps` | número inteiro | HealthKit, passos de hoje |
-| `weather.temp` | string com `°C` | WeatherKit, quando a conta permitir |
+| `weather` | string com `°C` | WeatherKit, quando a conta permitir |
 | `battery` | string com `%` | `WKInterfaceDevice` |
 
 Com o relógio em inglês, a mesma data aparece como `mon, 16 nov`. A ordem continua dia da semana, número e mês, para a linha caber igual.
@@ -94,12 +90,12 @@ Não há `.xcodeproj` neste repositório. Gerar um projeto watchOS inválido no 
 2. Clique com o botão direito e escolha abrir no navegador, ou use o Live Preview do Cursor.
 3. A página mostra a tela de 40 mm em escala 2. Dá para alternar para 44 mm.
 4. Os botões trocam permissão, zero passos, falta de rede, bateria desconhecida e um número grande de passos.
-5. A hora local muda quando o minuto vira. Não há timer de um segundo.
+5. A data segue o idioma do navegador. A prévia não desenha um relógio.
 6. O relatório embaixo da página diz se o JSON coube na área útil estimada.
 
-A fonte da prévia é Cascadia Mono ou Consolas. No relógio, o SwiftUI usa a fonte monoespaçada do sistema. O encaixe final é decidido no dispositivo por `ViewThatFits`, com os mesmos três degraus: texto 11/10/9 pt e hora 13/12/11 pt.
+A fonte da prévia é Cascadia Mono ou Consolas. No relógio, o SwiftUI usa a fonte monoespaçada do sistema. O encaixe final é decidido no dispositivo por `ViewThatFits`, com texto de 11, 10 ou 9 pt.
 
-Na verificação desta prévia no navegador, a tela de 40 mm coube no degrau do meio (texto 10 pt, hora 12 pt, linha de 154 px numa área útil de 154 px). A de 44 mm coube no degrau maior (texto 11 pt, hora 13 pt, linha de 170 px numa área útil de 176 px). Amostra, `128450` passos e bateria `null` couberam sem rolagem. Isso usa Cascadia Mono, não a fonte do relógio.
+Na verificação desta prévia no navegador, a tela de 40 mm coube no degrau do meio (texto 10 pt, linha de 154 px numa área útil de 154 px). A de 44 mm coube no degrau maior (texto 11 pt, linha de 170 px numa área útil de 176 px). Amostra, `128450` passos e bateria `null` couberam sem rolagem. Isso usa Cascadia Mono, não a fonte do relógio.
 
 A prévia não substitui o app.
 
@@ -282,7 +278,7 @@ O WidgetKit não atualiza a cada segundo. A complicação muda quando o app grav
 - WeatherKit depende de conta paga, entitlement e rede. A localização não fica ligada o tempo todo.
 - O app não promete atualização em segundo plano.
 - Com o tamanho de texto muito grande do sistema, a fonte do JSON é fixa de propósito, para não estourar a tela. Isso limita a ampliação de acessibilidade.
-- `persistentSystemOverlays(.hidden)` pede para esconder sobreposições do sistema. O watchOS pode continuar mostrando o relógio do canto. Confirme no aparelho. Isso não impede o bloqueio da tela.
+- O app não desenha um segundo relógio. A hora fica com o watchOS, quando a interface do sistema a apresenta.
 
 ## 16. Funcionalidades futuras
 
