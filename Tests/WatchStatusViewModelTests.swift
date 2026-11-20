@@ -7,7 +7,7 @@ final class WatchStatusViewModelTests: XCTestCase {
         let clock = sampleClock()
         let (viewModel, _, _, _) = makeViewModel(clock: clock)
 
-        XCTAssertEqual(viewModel.status.date, "seg, 16 nov")
+        XCTAssertEqual(viewModel.status.date, "16/11/2026")
         XCTAssertEqual(viewModel.status.time, "14:01")
         XCTAssertTrue(viewModel.status.isLoading)
         XCTAssertEqual(viewModel.status.steps, .loading)
@@ -45,7 +45,7 @@ final class WatchStatusViewModelTests: XCTestCase {
 
         clock.date = makeDate(clock.calendar, 2026, 11, 17, 0, 0, 10)
         viewModel.handleMinuteTick(clock.date)
-        XCTAssertEqual(viewModel.status.date, "ter, 17 nov")
+        XCTAssertEqual(viewModel.status.date, "17/11/2026")
         XCTAssertEqual(viewModel.status.time, "00:00")
     }
 

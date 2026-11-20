@@ -33,7 +33,7 @@ struct JSONBraceView: View {
             }
             Text(symbol)
                 .font(DevWatchTypography.code(metrics.code))
-                .foregroundStyle(colors.punctuation)
+                .foregroundStyle(colors.string)
             if showsComma {
                 Text(",")
                     .font(DevWatchTypography.code(metrics.code))
@@ -54,6 +54,7 @@ struct JSONRowView: View {
     var mark: JSONIndentMark = .none
     var nestLevel = 0
     var emphasizesValue = false
+    var stringColor: Color?
     @Environment(\.devWatchColors) private var colors
 
     var body: some View {
@@ -103,12 +104,12 @@ struct JSONRowView: View {
                 Text("\"")
             }
             .font(font)
-            .foregroundStyle(emphasizesValue ? colors.timeValue : colors.string)
+            .foregroundStyle(emphasizesValue ? colors.timeValue : (stringColor ?? colors.string))
         case let .number(number):
             Text(String(number))
                 .font(codeFont)
                 .monospacedDigit()
-                .foregroundStyle(colors.number)
+                .foregroundStyle(colors.timeValue)
         case .null:
             Text("null")
                 .font(codeFont)

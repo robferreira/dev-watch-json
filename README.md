@@ -6,11 +6,11 @@ Este repositório foi escrito no Windows. Ele ainda não foi aberto no Xcode, n�
 
 ## 1. Visão geral
 
-O relógio exibe um arquivo JSON, não um painel de fitness. A hora, quando o watchOS a mostra, é a do sistema. O JSON traz data, passos, clima e bateria no tamanho do código. Toque em `···` para alternar entre o tema escuro e o tema claro. A escolha fica gravada no relógio. A prévia tem os botões Escuro e Claro.
+O relógio exibe um arquivo JSON, não um painel de fitness. No alto, o logo `</>` fica ao lado do relógio do watchOS. Abaixo vêm a barra azul e o painel do JSON com data, passos, clima e bateria. Toque no `</>` para alternar entre o tema escuro e o tema claro. A escolha fica gravada no relógio. A prévia tem os botões Escuro e Claro.
 
 ```json
 {
-  "date": "seg, 16 nov",
+  "date": "16/11/2026",
   "steps": 8241,
   "weather": "23°C",
   "battery": "78%"
@@ -21,12 +21,12 @@ Origem de cada campo:
 
 | Campo | Tipo na tela | Origem |
 | --- | --- | --- |
-| `date` | string curta no idioma do relógio, como `seg, 16 nov` | calendário, fuso e idioma do sistema |
+| `date` | string `dd/MM/yyyy`, como `16/11/2026` | calendário e fuso do sistema |
 | `steps` | número inteiro | HealthKit, passos de hoje |
 | `weather` | string com `°C` | WeatherKit, quando a conta permitir |
 | `battery` | string com `%` | `WKInterfaceDevice` |
 
-Com o relógio em inglês, a mesma data aparece como `mon, 16 nov`. A ordem continua dia da semana, número e mês, para a linha caber igual.
+A data não muda com o idioma do relógio e é igual à da complicação.
 
 Sem dado, `steps` e `battery` aparecem como `null`. `weather` aparece como `"--"`. Um valor já mostrado não é apagado se a consulta seguinte falhar.
 

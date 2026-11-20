@@ -7,19 +7,19 @@ final class StatusFormattingTests: XCTestCase {
         let brazil = gregorian(secondsFromGMT: -3 * 60 * 60)
         let date = makeDate(utc, 2026, 11, 16, 2, 30, 45)
 
-        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: utc), "seg, 16 nov")
+        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: utc), "16/11/2026")
         XCTAssertEqual(StatusFormatting.timeString(from: date, calendar: utc), "02:30")
-        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: brazil), "dom, 15 nov")
+        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: brazil), "15/11/2026")
         XCTAssertEqual(StatusFormatting.timeString(from: date, calendar: brazil), "23:30")
     }
 
-    func testDateLanguageFollowsTheCalendarLocale() {
+    func testDateIgnoresTheCalendarLanguage() {
         let portuguese = gregorian(secondsFromGMT: 0, locale: "pt_BR")
         let english = gregorian(secondsFromGMT: 0, locale: "en_US")
         let date = makeDate(portuguese, 2026, 11, 16, 12, 0, 0)
 
-        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: portuguese), "seg, 16 nov")
-        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: english), "mon, 16 nov")
+        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: portuguese), "16/11/2026")
+        XCTAssertEqual(StatusFormatting.dateString(from: date, calendar: english), "16/11/2026")
     }
 
     func testTwentyFourHourClockWithoutSeconds() {
