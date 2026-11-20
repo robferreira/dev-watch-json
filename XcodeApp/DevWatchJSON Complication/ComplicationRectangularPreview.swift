@@ -32,7 +32,7 @@ struct ComplicationLayoutComparison: View {
                 RectangularJSONView(snapshot: .sample)
             }
             labeledSlot(
-                "162×69 colorido, cinco linhas",
+                "162×69 colorido, seis linhas",
                 width: RectangularComplicationMetrics.widthWithoutTitle,
                 height: RectangularComplicationMetrics.heightWithoutTitle,
                 mode: .fullColor
@@ -40,12 +40,12 @@ struct ComplicationLayoutComparison: View {
                 RectangularDocument(snapshot: .sample, style: .full(lineNumbers: true, bar: true))
             }
             labeledSlot(
-                "162×69 colorido, três linhas",
+                "162×69 colorido, quatro propriedades",
                 width: RectangularComplicationMetrics.widthWithoutTitle,
                 height: RectangularComplicationMetrics.heightWithoutTitle,
                 mode: .fullColor
             ) {
-                RectangularDocument(snapshot: .sample, style: .compact(bar: false))
+                RectangularDocument(snapshot: .sample, style: .compact(tight: false))
             }
             labeledSlot(
                 "162×69 tingido pelo sistema",

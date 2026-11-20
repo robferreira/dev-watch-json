@@ -72,17 +72,20 @@ public enum ComplicationValue: Equatable, Sendable, Codable {
 
 /// Estado que a extensão desenha. Não inclui a hora: ela continua no mostrador.
 public struct ComplicationSnapshot: Equatable, Sendable, Codable {
+    public var date: ComplicationValue
     public var steps: ComplicationValue
     public var weather: ComplicationValue
     public var battery: ComplicationValue
     public var updatedAt: Date
 
     public init(
+        date: ComplicationValue,
         steps: ComplicationValue,
         weather: ComplicationValue,
         battery: ComplicationValue,
         updatedAt: Date
     ) {
+        self.date = date
         self.steps = steps
         self.weather = weather
         self.battery = battery
@@ -91,19 +94,28 @@ public struct ComplicationSnapshot: Equatable, Sendable, Codable {
 
     /// Amostra só da galeria e da prévia. O mostrador não grava este valor.
     public static let sample = ComplicationSnapshot(
+        date: .string("19/11/2026"),
         steps: .number(8421),
         weather: .string("24°C"),
         battery: .string("78%"),
         updatedAt: Date(timeIntervalSinceReferenceDate: 0)
     )
 
-    /// Nada gravado ainda. Os fallbacks seguem o app: `null`, `"--"`, `null`.
+    /// Nada gravado ainda. Os fallbacks seguem o app: data do dia, `null`, `"--"`, `null`.
     public static let unavailable = ComplicationSnapshot(
+        date: .string("--"),
         steps: .null,
         weather: .string(StatusJSON.weatherFallback),
         battery: .null,
         updatedAt: Date(timeIntervalSinceReferenceDate: 0)
     )
+
+    public var displayedDate: ComplicationValue {
+        if case let .string(text) = date, !text.isEmpty {
+            return date
+        }
+        return .string("--")
+    }
 
     public var displayedSteps: ComplicationValue {
         steps.displayed(as: .null)
@@ -122,12 +134,13 @@ public struct ComplicationSnapshot: Equatable, Sendable, Codable {
     }
 
     public func hasSameValues(as other: ComplicationSnapshot) -> Bool {
-        steps == other.steps && weather == other.weather && battery == other.battery
+        date == other.date && steps == other.steps && weather == other.weather && battery == other.battery
     }
 
     /// Mantém o último valor concreto enquanto a leitura nova ainda está em andamento.
     public func resolvingPending(with previous: ComplicationSnapshot?) -> ComplicationSnapshot {
         ComplicationSnapshot(
+            date: date,
             steps: steps.keepingPrevious(previous?.steps),
             weather: weather.keepingPrevious(previous?.weather),
             battery: battery.keepingPrevious(previous?.battery),
@@ -135,8 +148,62 @@ public struct ComplicationSnapshot: Equatable, Sendable, Codable {
         )
     }
 
-    public static func make(from status: WatchStatus, now: Date) -> ComplicationSnapshot {
+    /// Data numérica do fuso local, como `19/11/2026`. A hora não entra.
+    public static func localDateText(from date: Date, calendar: Calendar = .autoupdatingCurrent) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "dd/MM/yyyy"
+        return formatter.string(from: date)
+    }
+
+    /// Meia-noite local do dia seguinte. A complicação troca a data nesse instante.
+    public static func nextLocalDay(after date: Date, calendar: Calendar = .autoupdatingCurrent) -> Date {
+        let start = calendar.startOfDay(for: date)
+        return calendar.date(byAdding: .day, value: 1, to: start)
+            ?? date.addingTimeInterval(24 * 60 * 60)
+    }
+
+    public func withLocalDate(_ date: Date, calendar: Calendar = .autoupdatingCurrent) -> ComplicationSnapshot {
+        var copy = self
+        copy.date = .string(Self.localDateText(from: date, calendar: calendar))
+        return copy
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case date
+        case steps
+        case weather
+        case battery
+        case updatedAt
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(date, forKey: .date)
+        try container.encode(steps, forKey: .steps)
+        try container.encode(weather, forKey: .weather)
+        try container.encode(battery, forKey: .battery)
+        try container.encode(updatedAt, forKey: .updatedAt)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        date = try container.decodeIfPresent(ComplicationValue.self, forKey: .date) ?? .string("--")
+        steps = try container.decode(ComplicationValue.self, forKey: .steps)
+        weather = try container.decode(ComplicationValue.self, forKey: .weather)
+        battery = try container.decode(ComplicationValue.self, forKey: .battery)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+    }
+
+    public static func make(
+        from status: WatchStatus,
+        now: Date,
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> ComplicationSnapshot {
         ComplicationSnapshot(
+            date: .string(localDateText(from: now, calendar: calendar)),
             steps: stepsValue(status.steps),
             weather: weatherValue(status.weather),
             battery: batteryValue(status.battery),

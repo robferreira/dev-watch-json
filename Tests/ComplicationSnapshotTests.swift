@@ -14,6 +14,32 @@ final class ComplicationSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.steps.plainText, "8421")
     }
 
+    func testLocalDateIsDayMonthYearWithoutTime() {
+        let calendar = gregorian(secondsFromGMT: -3 * 3600, locale: "pt_BR")
+        let evening = makeDate(calendar, 2026, 11, 19, 23, 45)
+        XCTAssertEqual(
+            ComplicationSnapshot.localDateText(from: evening, calendar: calendar),
+            "19/11/2026"
+        )
+
+        let snapshot = ComplicationSnapshot.make(
+            from: status(steps: .available(8421), weather: .available("24°C"), battery: .available("78%")),
+            now: evening,
+            calendar: calendar
+        )
+        XCTAssertEqual(snapshot.date, .string("19/11/2026"))
+        XCTAssertFalse(snapshot.date.plainText.contains(":"))
+
+        let next = ComplicationSnapshot.nextLocalDay(after: evening, calendar: calendar)
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: next)
+        XCTAssertEqual(parts.year, 2026)
+        XCTAssertEqual(parts.month, 11)
+        XCTAssertEqual(parts.day, 20)
+        XCTAssertEqual(parts.hour, 0)
+        XCTAssertEqual(parts.minute, 0)
+        XCTAssertEqual(snapshot.withLocalDate(next, calendar: calendar).date, .string("20/11/2026"))
+    }
+
     func testMissingValuesMatchTheAppFallbacks() {
         let snapshot = ComplicationSnapshot.make(
             from: status(
@@ -43,6 +69,7 @@ final class ComplicationSnapshotTests: XCTestCase {
     func testPendingDoesNotEraseAPreviousReading() {
         let previous = ComplicationSnapshot.sample
         let proposed = ComplicationSnapshot(
+            date: .string("19/11/2026"),
             steps: .pending,
             weather: .string("--"),
             battery: .pending,
@@ -51,6 +78,7 @@ final class ComplicationSnapshotTests: XCTestCase {
 
         let resolved = proposed.resolvingPending(with: previous)
         XCTAssertEqual(resolved.steps, .number(8421))
+        XCTAssertEqual(resolved.date, .string("19/11/2026"))
         XCTAssertEqual(resolved.weather, .string("--"))
         XCTAssertEqual(resolved.battery, .string("78%"))
     }

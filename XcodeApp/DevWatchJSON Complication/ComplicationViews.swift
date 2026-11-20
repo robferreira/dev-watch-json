@@ -50,8 +50,8 @@ struct RectangularJSONView: View {
             RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: true, bar: true))
             RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: true, bar: false))
             RectangularDocument(snapshot: snapshot, style: .full(lineNumbers: false, bar: false))
-            RectangularDocument(snapshot: snapshot, style: .compact(bar: true))
-            RectangularDocument(snapshot: snapshot, style: .compact(bar: false))
+            RectangularDocument(snapshot: snapshot, style: .compact(tight: false))
+            RectangularDocument(snapshot: snapshot, style: .compact(tight: true))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
@@ -61,12 +61,14 @@ struct RectangularJSONView: View {
 
 enum RectangularStyle {
     case full(lineNumbers: Bool, bar: Bool)
-    case compact(bar: Bool)
+    case compact(tight: Bool)
 
     var showsBar: Bool {
         switch self {
-        case let .full(_, bar), let .compact(bar):
+        case let .full(_, bar):
             return bar
+        case .compact:
+            return false
         }
     }
 
@@ -81,17 +83,17 @@ enum RectangularStyle {
         switch self {
         case .full:
             return 10
-        case .compact:
-            return 12
+        case let .compact(tight):
+            return tight ? 10 : 11
         }
     }
 
     var lineSpacing: CGFloat {
         switch self {
         case .full:
-            return 1
-        case .compact:
-            return 2
+            return 0
+        case let .compact(tight):
+            return tight ? 0 : 1
         }
     }
 }
@@ -143,16 +145,18 @@ struct RectangularDocument: View {
         case .full:
             return [
                 .brace("{", number: 1),
-                .property("steps", snapshot.displayedSteps, role: .steps, number: 2, comma: true),
-                .property("weather", snapshot.displayedWeather, role: .weather, number: 3, comma: true),
-                .property("battery", snapshot.displayedBattery, role: .battery, number: 4, comma: false),
-                .brace("}", number: 5),
+                .property("date", snapshot.displayedDate, role: .date, number: 2, comma: true),
+                .property("steps", snapshot.displayedSteps, role: .steps, number: 3, comma: true),
+                .property("weather", snapshot.displayedWeather, role: .weather, number: 4, comma: true),
+                .property("battery", snapshot.displayedBattery, role: .battery, number: 5, comma: false),
+                .brace("}", number: 6),
             ]
         case .compact:
             return [
-                .property("steps", snapshot.displayedSteps, role: .steps, number: 1, comma: true),
-                .property("weather", snapshot.displayedWeather, role: .weather, number: 2, comma: true),
-                .property("battery", snapshot.displayedBattery, role: .battery, number: 3, comma: false),
+                .property("date", snapshot.displayedDate, role: .date, number: 1, comma: true),
+                .property("steps", snapshot.displayedSteps, role: .steps, number: 2, comma: true),
+                .property("weather", snapshot.displayedWeather, role: .weather, number: 3, comma: true),
+                .property("battery", snapshot.displayedBattery, role: .battery, number: 4, comma: false),
             ]
         }
     }
@@ -192,7 +196,7 @@ struct RectangularDocument: View {
             Text(text)
                 .foregroundStyle(tone(DevWatchPalette.dark.timeValue, prominent: true))
                 .widgetAccentable()
-        case (.weather, let .string(text)):
+        case (.date, let .string(text)), (.weather, let .string(text)):
             quoted(text, color: DevWatchPalette.dark.string)
         case (.battery, let .string(text)):
             quoted(text, color: DevWatchPalette.dark.timeValue)
@@ -234,6 +238,7 @@ private struct JSONLine: Identifiable {
         case steps
         case weather
         case battery
+        case date
     }
 
     let number: Int
@@ -263,7 +268,7 @@ struct InlineStatusView: View {
     var snapshot: ComplicationSnapshot
 
     var body: some View {
-        Text("\(snapshot.displayedSteps.plainText) · \(snapshot.displayedWeather.plainText) · \(snapshot.displayedBattery.plainText)")
+        Text("\(snapshot.displayedDate.plainText) · \(snapshot.displayedSteps.plainText) · \(snapshot.displayedWeather.plainText) · \(snapshot.displayedBattery.plainText)")
             .font(.system(.body, design: .monospaced))
     }
 }
@@ -297,7 +302,7 @@ struct CornerStepsView: View {
 }
 
 private func spoken(_ snapshot: ComplicationSnapshot) -> String {
-    "passos \(snapshot.displayedSteps.plainText), clima \(snapshot.displayedWeather.plainText), bateria \(snapshot.displayedBattery.plainText)"
+    "data \(snapshot.displayedDate.plainText), passos \(snapshot.displayedSteps.plainText), clima \(snapshot.displayedWeather.plainText), bateria \(snapshot.displayedBattery.plainText)"
 }
 
 private extension Color {

@@ -21,7 +21,7 @@ struct DevWatchStatusWidget: Widget {
                 }
         }
         .configurationDisplayName("status.json")
-        .description("Passos, clima e bateria no mostrador.")
+        .description("Data, passos, clima e bateria no mostrador.")
         .supportedFamilies([
             .accessoryRectangular,
             .accessoryInline,
@@ -43,20 +43,37 @@ struct StatusTimelineProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StatusEntry) -> Void) {
+        let now = Date()
         let snapshot = context.isPreview
             ? ComplicationSnapshot.sample
-            : (ComplicationSnapshotStore.load() ?? .unavailable)
-        completion(StatusEntry(date: Date(), snapshot: snapshot))
+            : liveSnapshot(at: now)
+        completion(StatusEntry(date: now, snapshot: snapshot))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StatusEntry>) -> Void) {
         let now = Date()
-        let snapshot = context.isPreview
-            ? ComplicationSnapshot.sample
-            : (ComplicationSnapshotStore.load() ?? .unavailable)
-        let entry = StatusEntry(date: now, snapshot: snapshot)
-        let refresh = Calendar.current.date(byAdding: .minute, value: 30, to: now)
-            ?? now.addingTimeInterval(30 * 60)
-        completion(Timeline(entries: [entry], policy: .after(refresh)))
+        if context.isPreview {
+            completion(Timeline(entries: [StatusEntry(date: now, snapshot: .sample)], policy: .never))
+            return
+        }
+        let calendar = Calendar.autoupdatingCurrent
+        let snapshot = liveSnapshot(at: now, calendar: calendar)
+        let nextDay = ComplicationSnapshot.nextLocalDay(after: now, calendar: calendar)
+        let rollover = snapshot.withLocalDate(nextDay, calendar: calendar)
+        completion(Timeline(
+            entries: [
+                StatusEntry(date: now, snapshot: snapshot),
+                StatusEntry(date: nextDay, snapshot: rollover),
+            ],
+            policy: .after(nextDay)
+        ))
+    }
+
+    private func liveSnapshot(
+        at now: Date,
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> ComplicationSnapshot {
+        let stored = ComplicationSnapshotStore.load() ?? .unavailable
+        return stored.withLocalDate(now, calendar: calendar)
     }
 }
